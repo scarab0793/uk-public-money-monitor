@@ -3,6 +3,7 @@ on:
   schedule:
     - cron: '50 6 * * 1'
   push:
+    branches: [main]
     paths:
       - 'scripts/import_representatives_pay.py'
       - '.github/workflows/refresh-representatives-pay.yml'
