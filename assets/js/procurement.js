@@ -29,8 +29,12 @@
     return e;
   }
   function ext(href, text) { return el('a', { href, target: '_blank', rel: 'noopener noreferrer', text }); }
+  // Large data files are published gzipped (path + '.gz') to stay within GitHub Pages' size limit; plain JSON is the fallback (local runs).
+  const gunzip = buf => new Uint8Array(buf, 0, 2).join() === '31,139' ? new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).json() : JSON.parse(new TextDecoder().decode(buf)); // already decoded if served with Content-Encoding
+  const getJSON = (url, opts) => (typeof DecompressionStream === 'function' ? fetch(url + '.gz', opts).then(r => r.ok ? r.arrayBuffer().then(gunzip) : null).catch(() => null) : Promise.resolve(null))
+    .then(j => j || fetch(url, opts).then(r => { if (!r.ok) throw Error(url + ' ' + r.status); return r.json(); }));
   async function get(path) {
-    if (!cache.has(path)) cache.set(path, fetch(ROOT + path).then(r => { if (!r.ok) throw Error(path + ' ' + r.status); return r.json(); }).catch(e => { cache.delete(path); throw e; }));
+    if (!cache.has(path)) cache.set(path, (path === 'summary.json' ? fetch(ROOT + path).then(r => { if (!r.ok) throw Error(path + ' ' + r.status); return r.json(); }) : getJSON(ROOT + path)).catch(e => { cache.delete(path); throw e; }));
     return cache.get(path);
   }
   async function bucketOf(key) {

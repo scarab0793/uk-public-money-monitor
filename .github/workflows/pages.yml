@@ -15,6 +15,8 @@ on:
       - "Refresh ONS public finances"
     types: [completed]
   workflow_dispatch:
+  schedule:
+    - cron: '40 */6 * * *'   # safety net: workflow_run does not always fire after long procurement runs
 permissions:
   contents: read
   pages: write
@@ -54,9 +56,14 @@ jobs:
         run: |
           mkdir _site
           rsync -a --exclude '.git' --exclude '.github' --exclude '.pytest_cache' --exclude '_site' \
-            --exclude 'raw-procurement' --exclude 'scripts' --exclude 'tests' --exclude '*.staging' ./ _site/
+            --exclude 'raw-procurement' --exclude 'scripts' --exclude 'tests' --exclude '*.staging' \
+            --exclude '/data/fcdo/' ./ _site/
           touch _site/.nojekyll
+          # Publish the large generated JSON gzipped (the browser decompresses it); summary and manifest stay plain.
+          find _site/data/procurement/notices _site/data/procurement/suppliers _site/data/procurement/buyers _site/data/search \
+            -name '*.json' ! -name 'manifest.json' -exec gzip -9n {} +
           du -sh _site
+          du -sh _site/data/* _site/data/procurement/* | sort -h | tail -12
       - uses: actions/upload-pages-artifact@v3
         with: {path: _site}
   deploy:
@@ -68,3 +75,20 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+  verify:
+    needs: deploy
+    runs-on: ubuntu-latest
+    env:
+      LIVE: https://scarab0793.github.io/uk-public-money-monitor
+    steps:
+      - name: Check the live site serves the published data
+        run: |
+          sleep 60
+          set -e
+          m=$(curl -fsSL "$LIVE/data/procurement/summary.json?$(date +%s)" | python3 -c "import json,sys; print(max(x['month'] for x in json.load(sys.stdin)['months']))")
+          echo "latest month $m"
+          curl -fsSL -D h.txt "$LIVE/data/procurement/notices/$m.json.gz" -o n.gz
+          grep -i -E '^(content-type|content-encoding)' h.txt || true
+          (gunzip -c n.gz 2>/dev/null || cat n.gz) | python3 -c "import json,sys; print('rows', len(json.load(sys.stdin)['rows']))"
+          curl -fsSL "$LIVE/data/search/manifest.json" | python3 -c "import json,sys; print('search files', len(json.load(sys.stdin)['files']))"
+          curl -fsSL "$LIVE/" | grep -q 'procurement.js' && echo "index ok"
