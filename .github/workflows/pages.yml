@@ -59,10 +59,11 @@ jobs:
             --exclude 'raw-procurement' --exclude 'scripts' --exclude 'tests' --exclude '*.staging' \
             --exclude '/data/fcdo/' ./ _site/
           touch _site/.nojekyll
+          # Publish the large generated JSON gzipped (the browser decompresses it); summary and manifest stay plain.
+          find _site/data/procurement/notices _site/data/procurement/suppliers _site/data/procurement/buyers _site/data/search \
+            -name '*.json' ! -name 'manifest.json' -exec gzip -9n {} +
           du -sh _site
           du -sh _site/data/* _site/data/procurement/* | sort -h | tail -12
-          for d in notices suppliers buyers; do echo "$d gzipped: $(tar -cf - -C _site/data/procurement $d | gzip -6 | wc -c)"; done
-          echo "search gzipped: $(tar -cf - -C _site/data search | gzip -6 | wc -c)"
       - uses: actions/upload-pages-artifact@v3
         with: {path: _site}
   deploy:

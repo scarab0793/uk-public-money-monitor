@@ -1,6 +1,10 @@
 // Site-wide search across published datasets (data/search/*), plus the '#go/<section>/<input>/<query>' deep-link handler.
 (function () {
   'use strict';
+  // Large data files are published gzipped (path + '.gz') to stay within GitHub Pages' size limit; plain JSON is the fallback (local runs).
+  const gunzip = buf => new Uint8Array(buf, 0, 2).join() === '31,139' ? new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).json() : JSON.parse(new TextDecoder().decode(buf)); // already decoded if served with Content-Encoding
+  const getJSON = (url, opts) => (typeof DecompressionStream === 'function' ? fetch(url + '.gz', opts).then(r => r.ok ? r.arrayBuffer().then(gunzip) : null).catch(() => null) : Promise.resolve(null))
+    .then(j => j || fetch(url, opts).then(r => { if (!r.ok) throw Error(url + ' ' + r.status); return r.json(); }));
   const input = document.getElementById('global-search'), list = document.getElementById('global-suggestions'), status = document.getElementById('global-status');
   const gbp = new Intl.NumberFormat('en-GB', { notation: 'compact', maximumFractionDigits: 1 });
   let data = null, loading = null, active = -1, shown = [];
@@ -9,7 +13,7 @@
     if (loading) return loading;
     status.textContent = 'Loading search index…';
     loading = fetch('./data/search/manifest.json', { cache: 'no-store' }).then(r => r.json()).then(m =>
-      Promise.all(m.files.map(f => fetch('./data/search/' + f.file).then(r => r.json()).then(p =>
+      Promise.all(m.files.map(f => getJSON('./data/search/' + f.file).then(p =>
         p.rows.map(r => ({ name: r[0], low: String(r[0]).toLowerCase(), type: f.type, detail: p.details[r[1]], dlow: String(p.details[r[1]]).toLowerCase(), link: p.link_prefix + r[2], amount: r[3], period: r[4] }))
       ).catch(() => [])))).then(parts => { data = parts.flat(); status.textContent = data.length.toLocaleString('en-GB') + ' records searchable'; return data; })
       .catch(() => { status.textContent = 'Search index unavailable'; loading = null; });
