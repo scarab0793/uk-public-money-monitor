@@ -1,14 +1,14 @@
 {
   "publisher": "Office for National Statistics",
   "dataset": "PUSF",
-  "retrieved_at": "2026-11-28T17:45:52.129783+00:00",
+  "retrieved_at": "2026-11-29T18:12:50.577769+00:00",
   "series": {
     "hf6x": {
       "label": "Public sector net debt excluding public sector banks",
       "unit": "% of GDP",
       "source": "https://api.beta.ons.gov.uk/v1/data?uri=%2Feconomy%2Fgovernmentpublicsectorandtaxes%2Fpublicsectorfinance%2Ftimeseries%2Fhf6x%2Fpusf",
       "series_code": "HF6X",
-      "retrieved_at": "2026-11-28T17:45:53.658853+00:00",
+      "retrieved_at": "2026-11-29T18:12:51.454300+00:00",
       "observations": [
         {
           "period": "1993 MAR",
@@ -1633,7 +1633,7 @@
       "unit": "GBP million",
       "source": "https://api.beta.ons.gov.uk/v1/data?uri=%2Feconomy%2Fgovernmentpublicsectorandtaxes%2Fpublicsectorfinance%2Ftimeseries%2Fanbv%2Fpusf",
       "series_code": "ANBV",
-      "retrieved_at": "2026-11-28T17:45:54.526952+00:00",
+      "retrieved_at": "2026-11-29T18:12:52.014107+00:00",
       "observations": [
         {
           "period": "1997 APR",
@@ -3062,7 +3062,7 @@
       "unit": "GBP million",
       "source": "https://api.beta.ons.gov.uk/v1/data?uri=%2Feconomy%2Fgovernmentpublicsectorandtaxes%2Fpublicsectorfinance%2Ftimeseries%2Fanlp%2Fpusf",
       "series_code": "ANLP",
-      "retrieved_at": "2026-11-28T17:45:55.344813+00:00",
+      "retrieved_at": "2026-11-29T18:12:52.408145+00:00",
       "observations": [
         {
           "period": "1997 APR",
