@@ -75,3 +75,20 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+  verify:
+    needs: deploy
+    runs-on: ubuntu-latest
+    env:
+      LIVE: https://scarab0793.github.io/uk-public-money-monitor
+    steps:
+      - name: Check the live site serves the published data
+        run: |
+          sleep 60
+          set -e
+          m=$(curl -fsSL "$LIVE/data/procurement/summary.json?$(date +%s)" | python3 -c "import json,sys; print(max(x['month'] for x in json.load(sys.stdin)['months']))")
+          echo "latest month $m"
+          curl -fsSL -D h.txt "$LIVE/data/procurement/notices/$m.json.gz" -o n.gz
+          grep -i -E '^(content-type|content-encoding)' h.txt || true
+          (gunzip -c n.gz 2>/dev/null || cat n.gz) | python3 -c "import json,sys; print('rows', len(json.load(sys.stdin)['rows']))"
+          curl -fsSL "$LIVE/data/search/manifest.json" | python3 -c "import json,sys; print('search files', len(json.load(sys.stdin)['files']))"
+          curl -fsSL "$LIVE/" | grep -q 'procurement.js' && echo "index ok"
