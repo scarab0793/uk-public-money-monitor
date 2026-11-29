@@ -23,6 +23,7 @@ on:
       - '.github/workflows/procurement.yml'
 permissions:
   contents: write
+  actions: write
 concurrency:
   group: procurement-data
   cancel-in-progress: false
@@ -55,3 +56,6 @@ jobs:
         # from the raw archive by pages.yml when this workflow completes; only the import state is kept in git.
         run: |
           bash scripts/git_publish.sh "data: procurement import state ($MODE)" data/procurement/import-state.json data/procurement/import-log.json
+      - name: Rebuild and deploy the site
+        if: always()
+        run: gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/pages.yml/dispatches" -f ref=main
