@@ -1,8 +1,8 @@
 {
  "coverage": {
   "contracts-finder": {
-   "complete_days": 2129,
-   "earliest_complete": "2021-01-30",
+   "complete_days": 2172,
+   "earliest_complete": "2020-12-18",
    "endpoint": "https://www.contractsfinder.service.gov.uk/Published/Notices/OCDS/Search",
    "failed_days": [],
    "floor": "2019-01-01",
@@ -11,12 +11,12 @@
    "partial_days": [
     "2026-11-29"
    ],
-   "releases_listed": 465492,
+   "releases_listed": 473019,
    "window_basis": "publication date"
   },
   "find-a-tender": {
-   "complete_days": 2116,
-   "earliest_complete": "2021-02-12",
+   "complete_days": 2158,
+   "earliest_complete": "2021-01-01",
    "endpoint": "https://www.find-tender.service.gov.uk/api/1.0/ocdsReleasePackages",
    "failed_days": [],
    "floor": "2021-01-01",
@@ -25,7 +25,7 @@
    "partial_days": [
     "2026-11-29"
    ],
-   "releases_listed": 356268,
+   "releases_listed": 359415,
    "window_basis": "last-updated date"
   }
  },
@@ -33,6 +33,307 @@
  "sources": {
   "contracts-finder": {
    "days": {
+    "2020-12-18": {
+     "fetched_at": "2026-11-29T15:11:20Z",
+     "pages": 4,
+     "releases": 394,
+     "status": "complete",
+     "window_end": "2020-12-19T00:00:00Z"
+    },
+    "2020-12-19": {
+     "fetched_at": "2026-11-29T15:11:19Z",
+     "pages": 1,
+     "releases": 35,
+     "status": "complete",
+     "window_end": "2020-12-20T00:00:00Z"
+    },
+    "2020-12-20": {
+     "fetched_at": "2026-11-29T15:11:18Z",
+     "pages": 1,
+     "releases": 38,
+     "status": "complete",
+     "window_end": "2020-12-21T00:00:00Z"
+    },
+    "2020-12-21": {
+     "fetched_at": "2026-11-29T15:11:10Z",
+     "pages": 4,
+     "releases": 311,
+     "status": "complete",
+     "window_end": "2020-12-22T00:00:00Z"
+    },
+    "2020-12-22": {
+     "fetched_at": "2026-11-29T15:11:04Z",
+     "pages": 3,
+     "releases": 228,
+     "status": "complete",
+     "window_end": "2020-12-23T00:00:00Z"
+    },
+    "2020-12-23": {
+     "fetched_at": "2026-11-29T15:10:58Z",
+     "pages": 3,
+     "releases": 266,
+     "status": "complete",
+     "window_end": "2020-12-24T00:00:00Z"
+    },
+    "2020-12-24": {
+     "fetched_at": "2026-11-29T15:10:54Z",
+     "pages": 2,
+     "releases": 139,
+     "status": "complete",
+     "window_end": "2020-12-25T00:00:00Z"
+    },
+    "2020-12-25": {
+     "fetched_at": "2026-11-29T15:10:53Z",
+     "pages": 1,
+     "releases": 11,
+     "status": "complete",
+     "window_end": "2020-12-26T00:00:00Z"
+    },
+    "2020-12-26": {
+     "fetched_at": "2026-11-29T15:10:48Z",
+     "pages": 1,
+     "releases": 21,
+     "status": "complete",
+     "window_end": "2020-12-27T00:00:00Z"
+    },
+    "2020-12-27": {
+     "fetched_at": "2026-11-29T15:10:47Z",
+     "pages": 1,
+     "releases": 2,
+     "status": "complete",
+     "window_end": "2020-12-28T00:00:00Z"
+    },
+    "2020-12-28": {
+     "fetched_at": "2026-11-29T15:08:46Z",
+     "pages": 1,
+     "releases": 18,
+     "status": "complete",
+     "window_end": "2020-12-29T00:00:00Z"
+    },
+    "2020-12-29": {
+     "fetched_at": "2026-11-29T15:08:40Z",
+     "pages": 2,
+     "releases": 124,
+     "status": "complete",
+     "window_end": "2020-12-30T00:00:00Z"
+    },
+    "2020-12-30": {
+     "fetched_at": "2026-11-29T15:08:39Z",
+     "pages": 1,
+     "releases": 98,
+     "status": "complete",
+     "window_end": "2020-12-31T00:00:00Z"
+    },
+    "2020-12-31": {
+     "fetched_at": "2026-11-29T15:08:38Z",
+     "pages": 1,
+     "releases": 88,
+     "status": "complete",
+     "window_end": "2021-01-01T00:00:00Z"
+    },
+    "2021-01-01": {
+     "fetched_at": "2026-11-29T15:08:35Z",
+     "pages": 1,
+     "releases": 20,
+     "status": "complete",
+     "window_end": "2021-01-02T00:00:00Z"
+    },
+    "2021-01-02": {
+     "fetched_at": "2026-11-29T15:08:32Z",
+     "pages": 1,
+     "releases": 15,
+     "status": "complete",
+     "window_end": "2021-01-03T00:00:00Z"
+    },
+    "2021-01-03": {
+     "fetched_at": "2026-11-29T15:08:31Z",
+     "pages": 1,
+     "releases": 14,
+     "status": "complete",
+     "window_end": "2021-01-04T00:00:00Z"
+    },
+    "2021-01-04": {
+     "fetched_at": "2026-11-29T15:08:25Z",
+     "pages": 3,
+     "releases": 229,
+     "status": "complete",
+     "window_end": "2021-01-05T00:00:00Z"
+    },
+    "2021-01-05": {
+     "fetched_at": "2026-11-29T15:08:19Z",
+     "pages": 3,
+     "releases": 264,
+     "status": "complete",
+     "window_end": "2021-01-06T00:00:00Z"
+    },
+    "2021-01-06": {
+     "fetched_at": "2026-11-29T15:08:13Z",
+     "pages": 3,
+     "releases": 247,
+     "status": "complete",
+     "window_end": "2021-01-07T00:00:00Z"
+    },
+    "2021-01-07": {
+     "fetched_at": "2026-11-29T15:06:03Z",
+     "pages": 3,
+     "releases": 226,
+     "status": "complete",
+     "window_end": "2021-01-08T00:00:00Z"
+    },
+    "2021-01-08": {
+     "fetched_at": "2026-11-29T15:05:54Z",
+     "pages": 4,
+     "releases": 308,
+     "status": "complete",
+     "window_end": "2021-01-09T00:00:00Z"
+    },
+    "2021-01-09": {
+     "fetched_at": "2026-11-29T15:05:51Z",
+     "pages": 1,
+     "releases": 12,
+     "status": "complete",
+     "window_end": "2021-01-10T00:00:00Z"
+    },
+    "2021-01-10": {
+     "fetched_at": "2026-11-29T15:05:51Z",
+     "pages": 1,
+     "releases": 5,
+     "status": "complete",
+     "window_end": "2021-01-11T00:00:00Z"
+    },
+    "2021-01-11": {
+     "fetched_at": "2026-11-29T15:05:45Z",
+     "pages": 3,
+     "releases": 253,
+     "status": "complete",
+     "window_end": "2021-01-12T00:00:00Z"
+    },
+    "2021-01-12": {
+     "fetched_at": "2026-11-29T15:05:36Z",
+     "pages": 4,
+     "releases": 313,
+     "status": "complete",
+     "window_end": "2021-01-13T00:00:00Z"
+    },
+    "2021-01-13": {
+     "fetched_at": "2026-11-29T15:05:28Z",
+     "pages": 4,
+     "releases": 316,
+     "status": "complete",
+     "window_end": "2021-01-14T00:00:00Z"
+    },
+    "2021-01-14": {
+     "fetched_at": "2026-11-29T15:05:17Z",
+     "pages": 4,
+     "releases": 302,
+     "status": "complete",
+     "window_end": "2021-01-15T00:00:00Z"
+    },
+    "2021-01-15": {
+     "fetched_at": "2026-11-29T15:03:11Z",
+     "pages": 3,
+     "releases": 258,
+     "status": "complete",
+     "window_end": "2021-01-16T00:00:00Z"
+    },
+    "2021-01-16": {
+     "fetched_at": "2026-11-29T15:03:07Z",
+     "pages": 1,
+     "releases": 6,
+     "status": "complete",
+     "window_end": "2021-01-17T00:00:00Z"
+    },
+    "2021-01-17": {
+     "fetched_at": "2026-11-29T15:03:07Z",
+     "pages": 1,
+     "releases": 6,
+     "status": "complete",
+     "window_end": "2021-01-18T00:00:00Z"
+    },
+    "2021-01-18": {
+     "fetched_at": "2026-11-29T15:02:58Z",
+     "pages": 4,
+     "releases": 304,
+     "status": "complete",
+     "window_end": "2021-01-19T00:00:00Z"
+    },
+    "2021-01-19": {
+     "fetched_at": "2026-11-29T15:02:49Z",
+     "pages": 4,
+     "releases": 330,
+     "status": "complete",
+     "window_end": "2021-01-20T00:00:00Z"
+    },
+    "2021-01-20": {
+     "fetched_at": "2026-11-29T15:02:41Z",
+     "pages": 4,
+     "releases": 341,
+     "status": "complete",
+     "window_end": "2021-01-21T00:00:00Z"
+    },
+    "2021-01-21": {
+     "fetched_at": "2026-11-29T15:02:30Z",
+     "pages": 3,
+     "releases": 288,
+     "status": "complete",
+     "window_end": "2021-01-22T00:00:00Z"
+    },
+    "2021-01-22": {
+     "fetched_at": "2026-11-29T15:00:21Z",
+     "pages": 4,
+     "releases": 339,
+     "status": "complete",
+     "window_end": "2021-01-23T00:00:00Z"
+    },
+    "2021-01-23": {
+     "fetched_at": "2026-11-29T15:00:18Z",
+     "pages": 1,
+     "releases": 6,
+     "status": "complete",
+     "window_end": "2021-01-24T00:00:00Z"
+    },
+    "2021-01-24": {
+     "fetched_at": "2026-11-29T15:00:17Z",
+     "pages": 1,
+     "releases": 6,
+     "status": "complete",
+     "window_end": "2021-01-25T00:00:00Z"
+    },
+    "2021-01-25": {
+     "fetched_at": "2026-11-29T15:00:10Z",
+     "pages": 3,
+     "releases": 231,
+     "status": "complete",
+     "window_end": "2021-01-26T00:00:00Z"
+    },
+    "2021-01-26": {
+     "fetched_at": "2026-11-29T15:00:00Z",
+     "pages": 3,
+     "releases": 278,
+     "status": "complete",
+     "window_end": "2021-01-27T00:00:00Z"
+    },
+    "2021-01-27": {
+     "fetched_at": "2026-11-29T14:59:52Z",
+     "pages": 3,
+     "releases": 223,
+     "status": "complete",
+     "window_end": "2021-01-28T00:00:00Z"
+    },
+    "2021-01-28": {
+     "fetched_at": "2026-11-29T14:59:43Z",
+     "pages": 4,
+     "releases": 311,
+     "status": "complete",
+     "window_end": "2021-01-29T00:00:00Z"
+    },
+    "2021-01-29": {
+     "fetched_at": "2026-11-29T14:57:34Z",
+     "pages": 4,
+     "releases": 303,
+     "status": "complete",
+     "window_end": "2021-01-30T00:00:00Z"
+    },
     "2021-01-30": {
      "fetched_at": "2026-11-29T14:56:43Z",
      "pages": 1,
@@ -14947,6 +15248,300 @@
   },
   "find-a-tender": {
    "days": {
+    "2021-01-01": {
+     "fetched_at": "2026-11-29T15:11:19Z",
+     "pages": 1,
+     "releases": 7,
+     "status": "complete",
+     "window_end": "2021-01-02T00:00:00Z"
+    },
+    "2021-01-02": {
+     "fetched_at": "2026-11-29T15:11:19Z",
+     "pages": 1,
+     "releases": 1,
+     "status": "complete",
+     "window_end": "2021-01-03T00:00:00Z"
+    },
+    "2021-01-03": {
+     "fetched_at": "2026-11-29T15:11:18Z",
+     "pages": 1,
+     "releases": 0,
+     "status": "complete",
+     "window_end": "2021-01-04T00:00:00Z"
+    },
+    "2021-01-04": {
+     "fetched_at": "2026-11-29T15:11:09Z",
+     "pages": 1,
+     "releases": 70,
+     "status": "complete",
+     "window_end": "2021-01-05T00:00:00Z"
+    },
+    "2021-01-05": {
+     "fetched_at": "2026-11-29T15:11:03Z",
+     "pages": 1,
+     "releases": 91,
+     "status": "complete",
+     "window_end": "2021-01-06T00:00:00Z"
+    },
+    "2021-01-06": {
+     "fetched_at": "2026-11-29T15:10:57Z",
+     "pages": 1,
+     "releases": 74,
+     "status": "complete",
+     "window_end": "2021-01-07T00:00:00Z"
+    },
+    "2021-01-07": {
+     "fetched_at": "2026-11-29T15:10:54Z",
+     "pages": 1,
+     "releases": 77,
+     "status": "complete",
+     "window_end": "2021-01-08T00:00:00Z"
+    },
+    "2021-01-08": {
+     "fetched_at": "2026-11-29T15:10:48Z",
+     "pages": 3,
+     "releases": 275,
+     "status": "complete",
+     "window_end": "2021-01-09T00:00:00Z"
+    },
+    "2021-01-09": {
+     "fetched_at": "2026-11-29T15:10:47Z",
+     "pages": 1,
+     "releases": 2,
+     "status": "complete",
+     "window_end": "2021-01-10T00:00:00Z"
+    },
+    "2021-01-10": {
+     "fetched_at": "2026-11-29T15:08:47Z",
+     "pages": 1,
+     "releases": 1,
+     "status": "complete",
+     "window_end": "2021-01-11T00:00:00Z"
+    },
+    "2021-01-11": {
+     "fetched_at": "2026-11-29T15:08:43Z",
+     "pages": 2,
+     "releases": 112,
+     "status": "complete",
+     "window_end": "2021-01-12T00:00:00Z"
+    },
+    "2021-01-12": {
+     "fetched_at": "2026-11-29T15:08:40Z",
+     "pages": 1,
+     "releases": 81,
+     "status": "complete",
+     "window_end": "2021-01-13T00:00:00Z"
+    },
+    "2021-01-13": {
+     "fetched_at": "2026-11-29T15:08:39Z",
+     "pages": 1,
+     "releases": 96,
+     "status": "complete",
+     "window_end": "2021-01-14T00:00:00Z"
+    },
+    "2021-01-14": {
+     "fetched_at": "2026-11-29T15:08:36Z",
+     "pages": 2,
+     "releases": 107,
+     "status": "complete",
+     "window_end": "2021-01-15T00:00:00Z"
+    },
+    "2021-01-15": {
+     "fetched_at": "2026-11-29T15:08:32Z",
+     "pages": 2,
+     "releases": 109,
+     "status": "complete",
+     "window_end": "2021-01-16T00:00:00Z"
+    },
+    "2021-01-16": {
+     "fetched_at": "2026-11-29T15:08:32Z",
+     "pages": 1,
+     "releases": 5,
+     "status": "complete",
+     "window_end": "2021-01-17T00:00:00Z"
+    },
+    "2021-01-17": {
+     "fetched_at": "2026-11-29T15:08:31Z",
+     "pages": 1,
+     "releases": 2,
+     "status": "complete",
+     "window_end": "2021-01-18T00:00:00Z"
+    },
+    "2021-01-18": {
+     "fetched_at": "2026-11-29T15:08:25Z",
+     "pages": 1,
+     "releases": 89,
+     "status": "complete",
+     "window_end": "2021-01-19T00:00:00Z"
+    },
+    "2021-01-19": {
+     "fetched_at": "2026-11-29T15:08:19Z",
+     "pages": 1,
+     "releases": 100,
+     "status": "complete",
+     "window_end": "2021-01-20T00:00:00Z"
+    },
+    "2021-01-20": {
+     "fetched_at": "2026-11-29T15:08:09Z",
+     "pages": 1,
+     "releases": 84,
+     "status": "complete",
+     "window_end": "2021-01-21T00:00:00Z"
+    },
+    "2021-01-21": {
+     "fetched_at": "2026-11-29T15:06:03Z",
+     "pages": 1,
+     "releases": 85,
+     "status": "complete",
+     "window_end": "2021-01-22T00:00:00Z"
+    },
+    "2021-01-22": {
+     "fetched_at": "2026-11-29T15:05:52Z",
+     "pages": 2,
+     "releases": 120,
+     "status": "complete",
+     "window_end": "2021-01-23T00:00:00Z"
+    },
+    "2021-01-23": {
+     "fetched_at": "2026-11-29T15:05:51Z",
+     "pages": 1,
+     "releases": 3,
+     "status": "complete",
+     "window_end": "2021-01-24T00:00:00Z"
+    },
+    "2021-01-24": {
+     "fetched_at": "2026-11-29T15:05:50Z",
+     "pages": 1,
+     "releases": 2,
+     "status": "complete",
+     "window_end": "2021-01-25T00:00:00Z"
+    },
+    "2021-01-25": {
+     "fetched_at": "2026-11-29T15:05:44Z",
+     "pages": 1,
+     "releases": 87,
+     "status": "complete",
+     "window_end": "2021-01-26T00:00:00Z"
+    },
+    "2021-01-26": {
+     "fetched_at": "2026-11-29T15:05:36Z",
+     "pages": 1,
+     "releases": 88,
+     "status": "complete",
+     "window_end": "2021-01-27T00:00:00Z"
+    },
+    "2021-01-27": {
+     "fetched_at": "2026-11-29T15:05:25Z",
+     "pages": 2,
+     "releases": 112,
+     "status": "complete",
+     "window_end": "2021-01-28T00:00:00Z"
+    },
+    "2021-01-28": {
+     "fetched_at": "2026-11-29T15:05:17Z",
+     "pages": 1,
+     "releases": 99,
+     "status": "complete",
+     "window_end": "2021-01-29T00:00:00Z"
+    },
+    "2021-01-29": {
+     "fetched_at": "2026-11-29T15:03:08Z",
+     "pages": 2,
+     "releases": 118,
+     "status": "complete",
+     "window_end": "2021-01-30T00:00:00Z"
+    },
+    "2021-01-30": {
+     "fetched_at": "2026-11-29T15:03:07Z",
+     "pages": 1,
+     "releases": 3,
+     "status": "complete",
+     "window_end": "2021-01-31T00:00:00Z"
+    },
+    "2021-01-31": {
+     "fetched_at": "2026-11-29T15:03:06Z",
+     "pages": 1,
+     "releases": 3,
+     "status": "complete",
+     "window_end": "2021-02-01T00:00:00Z"
+    },
+    "2021-02-01": {
+     "fetched_at": "2026-11-29T15:02:58Z",
+     "pages": 1,
+     "releases": 91,
+     "status": "complete",
+     "window_end": "2021-02-02T00:00:00Z"
+    },
+    "2021-02-02": {
+     "fetched_at": "2026-11-29T15:02:49Z",
+     "pages": 1,
+     "releases": 97,
+     "status": "complete",
+     "window_end": "2021-02-03T00:00:00Z"
+    },
+    "2021-02-03": {
+     "fetched_at": "2026-11-29T15:02:36Z",
+     "pages": 3,
+     "releases": 217,
+     "status": "complete",
+     "window_end": "2021-02-04T00:00:00Z"
+    },
+    "2021-02-04": {
+     "fetched_at": "2026-11-29T15:02:30Z",
+     "pages": 1,
+     "releases": 95,
+     "status": "complete",
+     "window_end": "2021-02-05T00:00:00Z"
+    },
+    "2021-02-05": {
+     "fetched_at": "2026-11-29T15:00:19Z",
+     "pages": 2,
+     "releases": 118,
+     "status": "complete",
+     "window_end": "2021-02-06T00:00:00Z"
+    },
+    "2021-02-06": {
+     "fetched_at": "2026-11-29T15:00:18Z",
+     "pages": 1,
+     "releases": 4,
+     "status": "complete",
+     "window_end": "2021-02-07T00:00:00Z"
+    },
+    "2021-02-07": {
+     "fetched_at": "2026-11-29T15:00:16Z",
+     "pages": 1,
+     "releases": 0,
+     "status": "complete",
+     "window_end": "2021-02-08T00:00:00Z"
+    },
+    "2021-02-08": {
+     "fetched_at": "2026-11-29T15:00:07Z",
+     "pages": 2,
+     "releases": 112,
+     "status": "complete",
+     "window_end": "2021-02-09T00:00:00Z"
+    },
+    "2021-02-09": {
+     "fetched_at": "2026-11-29T14:59:57Z",
+     "pages": 2,
+     "releases": 129,
+     "status": "complete",
+     "window_end": "2021-02-10T00:00:00Z"
+    },
+    "2021-02-10": {
+     "fetched_at": "2026-11-29T14:59:51Z",
+     "pages": 1,
+     "releases": 95,
+     "status": "complete",
+     "window_end": "2021-02-11T00:00:00Z"
+    },
+    "2021-02-11": {
+     "fetched_at": "2026-11-29T14:59:43Z",
+     "pages": 1,
+     "releases": 86,
+     "status": "complete",
+     "window_end": "2021-02-12T00:00:00Z"
+    },
     "2021-02-12": {
      "fetched_at": "2026-11-29T14:56:43Z",
      "pages": 2,
@@ -29769,5 +30364,5 @@
    }
   }
  },
- "updated_at": "2026-11-29T14:57:33Z"
+ "updated_at": "2026-11-29T15:14:13Z"
 }
