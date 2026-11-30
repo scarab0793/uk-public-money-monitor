@@ -46,6 +46,13 @@ class CouncilAllowanceTests(unittest.TestCase):
         grid = ca.grid_from_csv("Member Name;Basic Allowance\nAdatia;12900.0\n")
         self.assertEqual(grid[1], ["Adatia", "12900.0"])
 
+    def test_column_total_catches_lost_heading(self):
+        grid = [["Member", "Basic Allowance", "", "Travel"],
+                ["AHMED A", "18,876.00", "100.00", "10.00"], ["ALDEN D", "18,876.00", "5,658.00", "0.00"],
+                ["Grand Total", "37,752.00", "5,758.00", "10.00"]]
+        s = ca.summarise(ca.read_grid(grid))
+        self.assertTrue(any(m.startswith("all columns") for m in s["column_check"]["mismatches"]))
+
     def test_years(self):
         for t in ["2025-26", "2025/2026", "Expenses and allowances 2025 to 2026", "membersallowances202526.pdf",
                   "1 April 2025 to 31 March 2026", "council-members-allowances-2025-2026.xlsx"]:

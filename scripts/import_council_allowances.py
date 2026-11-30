@@ -414,6 +414,11 @@ def read_grid(grid, name_col_hint=None):
             if tot:
                 bad = [f"{h}: rows {round(sum(x['amounts'].get(h, 0) for x in section), 2)} vs printed {v}" for h, v in tot.items()
                        if v is not None and abs(sum(x["amounts"].get(h, 0) for x in section) - v) > 1.0]
+                # every amount on the total row must be accounted for, so a column whose heading was lost is caught too
+                printed = sum(amount(c) or 0 for j, c in enumerate(r) if j != name_col and str(c).strip() and is_amount(c))
+                read = sum(v for x in section for v in x["amounts"].values() if v)
+                if abs(printed - read) > 1.0 and not any(re.fullmatch(r"total", h, re.I) for h in tot):
+                    bad.append(f"all columns: rows {round(read, 2)} vs printed {round(printed, 2)}")
                 col_checks.append(dict(rows=len(section), mismatches=bad))
             section = []
             continue
