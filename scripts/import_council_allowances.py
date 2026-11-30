@@ -80,7 +80,7 @@ def is_amount(cell):
     return bool(s) and bool(NUM_RE.match(s.replace(" ", "")))
 
 
-TOTAL_WORDS = r"(grand|overall|sum|total|totals|paid|claimed|amount|amounts|allowances?|payments?|expenses|and|of|cost|costs|er|£|annual|for|the|year|\(\d+\)|\W)"
+TOTAL_WORDS = r"(grand|overall|sum|total|totals|members?|paid|claimed|amount|amounts|allowances?|payments?|expenses|and|of|cost|costs|er|£|annual|for|the|year|\(\d+\)|\W)"
 
 
 def category(label):

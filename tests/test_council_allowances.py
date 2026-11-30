@@ -81,6 +81,10 @@ class CouncilAllowanceTests(unittest.TestCase):
         self.assertEqual(len(grid[0]), 3)
         self.assertEqual([r[2] for r in grid[1:]], ["£5,846.88", "£0.00", "£12,379.68", "£0.00"])
 
+    def test_total_members_allowance_is_a_total(self):
+        self.assertEqual(ca.category("Total Members Allowance"), "total")
+        self.assertEqual(ca.category("Total Basic Allowance"), "basic")
+
     def test_semicolon_csv(self):
         grid = ca.grid_from_csv("Member Name;Basic Allowance\nAdatia;12900.0\n")
         self.assertEqual(grid[1], ["Adatia", "12900.0"])
