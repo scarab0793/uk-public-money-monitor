@@ -223,13 +223,17 @@ def grid_from_words(pages):
     # A centred column (or a right-aligned one whose blanks are a centred "-") has no single right edge, so its
     # amounts fall into two neighbouring clusters.  Neighbours that never both hold an amount in the same row and
     # whose centres are close together are one column.
+    # A page laid out a little differently (a wider name column) shifts its columns the same way: neighbours whose
+    # amounts come from different pages only are one column too.
     groups = [[q] for q in range(len(rights))]
     used = [{near(t[1]) for t in amounts_of(lines[i][2])} for i in data]
+    pages_of = lambda g: {lines[i][0] for i, u in zip(data, used) if u & set(g)}
     gc = lambda g: sum(centres[q] for q in g) / len(g)
     k = 0
     while k + 1 < len(groups):
         a, b = groups[k], groups[k + 1]
-        if abs(gc(a) - gc(b)) <= 20 and not any(u & set(a) and u & set(b) for u in used):
+        d = abs(gc(a) - gc(b))
+        if (d <= 20 or d <= 60 and not pages_of(a) & pages_of(b)) and not any(u & set(a) and u & set(b) for u in used):
             groups[k:k + 2] = [a + b]
         else:
             k += 1
