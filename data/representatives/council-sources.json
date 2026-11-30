@@ -223,13 +223,12 @@
    "county": "Cambridgeshire"
   },
   {
-   "id": "oxford",
-   "name": "Oxford City Council",
+   "id": "southampton",
+   "name": "Southampton City Council",
    "type": "city",
-   "url": "https://mycouncil.oxford.gov.uk/documents/s90458/MembersAllowancesPublicNotice2526.docx.pdf",
-   "year": "2025-26",
-   "area": "Oxfordshire",
-   "county": "Oxfordshire"
+   "landing": "https://southampton.gov.uk/council-democracy/councillors/members-allowances",
+   "link": "^Councillors' Allowances 20\\d\\d-20\\d\\d",
+   "county": "Hampshire"
   }
  ],
  "frameworks": [
