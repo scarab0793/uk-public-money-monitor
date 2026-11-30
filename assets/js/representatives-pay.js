@@ -291,14 +291,18 @@
       q.addEventListener('input', () => { render(); openSugg(); });
       typeSel.onchange = render; regionSel.onchange = render; sortSel.onchange = render;
       const fw = (d.frameworks || []).map(f => el('div', null, el('h4', { text: f.title }), el('p', { class: 'result', text: pounds(f.basic) }), el('p', { class: 'small', text: f.note + ' ' }, ext(f.source, f.publisher))));
-      const gaps = (d.not_covered || []).length ? el('details', null, el('summary', { text: 'Councils not covered yet, and why' }), el('ul', null, ...d.not_covered.map(g => el('li', null, g.name + ': ' + g.reason + ' ', g.source ? ext(g.source, 'council page') : '')))) : '';
+      const missing = (d.not_covered || []).reduce((n, g) => n + (g.count || 1), 0);
+      const gaps = (d.not_covered || []).length ? el('details', { id: 'rp-cl-gaps' }, el('summary', { text: 'The ' + missing + ' councils not covered yet, and why' }), el('ul', null, ...d.not_covered.map(g => el('li', null, g.name + ': ' + g.reason + ' ', g.source ? ext(g.source, 'council page') : '')))) : '';
+      const why = el('button', { type: 'button', class: 'linklike', text: 'See which and why' });
+      why.onclick = () => { if (gaps) { gaps.open = true; gaps.scrollIntoView({ behavior: 'smooth', block: 'start' }); } };
+      const coverage = el('p', { class: 'small', role: 'note' }, 'Covers ' + d.councils.length + ' county and city councils so far. ' + (missing ? missing + ' more are not covered yet, mostly because their websites block automated downloads or publish no per-councillor statement. ' : ''), missing ? why : null);
       pane.replaceChildren(
         el('p', { text: 'Councillors are not salaried employees. They receive allowances under their council’s members’ allowances scheme: a basic allowance paid to every councillor, special responsibility allowances for roles such as leader, cabinet member or committee chair, and travel, subsistence and carers’ expenses. In England each council sets its own amounts after advice from an independent remuneration panel, and must publish what each councillor was paid under each heading.' }),
         fw.length ? el('div', { class: 'grid' }, ...fw) : '',
         el('div', { class: 'filters' }, el('div', null, el('label', { for: 'rp-cl-query', text: 'Search' }), el('div', { class: 'search-wrap' }, q, sugg)),
           regions.length ? el('div', null, el('label', { for: 'rp-cl-region', text: 'Region or nation' }), regionSel) : null,
           el('div', null, el('label', { for: 'rp-cl-type', text: 'Council type' }), typeSel), el('div', null, el('label', { for: 'rp-cl-sort', text: 'Sort by' }), sortSel)),
-        detail, out, people, gaps,
+        coverage, detail, out, people, gaps,
         el('p', { class: 'small', text: d.legal_basis || '' }), geo ? el('p', { class: 'small', text: 'Regions: ONS local authority and region lookups, the same source as the MP list.' }) : null);
       render();
     }).catch(() => pane.replaceChildren(el('p', { text: 'Councillor data is not available right now.' })));

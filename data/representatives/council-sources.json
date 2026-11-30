@@ -112,11 +112,13 @@
  "not_covered": [
   {
    "name": "Kent, Hampshire, Lancashire, Norfolk, Essex, Leicestershire, Derbyshire and East Sussex county councils; Manchester City Council",
-   "reason": "each publishes its statement, but its website refuses automated downloads from the servers that refresh this site, so the figures cannot be kept up to date automatically."
+   "reason": "each publishes its statement, but its website refuses automated downloads from the servers that refresh this site, so the figures cannot be kept up to date automatically.",
+   "count": 9
   },
   {
    "name": "Devon, West Sussex and Hertfordshire county councils; Liverpool City Council",
-   "reason": "no downloadable statement of the amounts paid to each councillor was found on the council's website; the statement may only be available on request."
+   "reason": "no downloadable statement of the amounts paid to each councillor was found on the council's website; the statement may only be available on request.",
+   "count": 4
   },
   {
    "name": "Oxfordshire County Council",
