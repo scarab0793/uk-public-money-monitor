@@ -149,6 +149,77 @@
    "landing": "https://www.norwich.gov.uk/your-council-explained/how-council-run-and-who-makes-decisions/councillors-allowances",
    "link": "^Allowances 20\\d\\d-\\d\\d",
    "county": "Norfolk"
+  },
+  {
+   "id": "wakefield",
+   "name": "Wakefield Council",
+   "type": "city",
+   "landing": "https://www.wakefield.gov.uk/about-the-council/councillors-and-mayor/councillors-allowances",
+   "link": "^Members Expenses 20\\d\\d 20\\d\\d",
+   "exclude": "\\.pdf",
+   "county": "West Yorkshire"
+  },
+  {
+   "id": "wolverhampton",
+   "name": "City of Wolverhampton Council",
+   "type": "city",
+   "landing": "https://wolverhampton.gov.uk/your-council/councillor-allowances",
+   "link": "^Summary of Councillors Allowances 20\\d\\d-20\\d\\d",
+   "area": "Wolverhampton",
+   "county": "West Midlands"
+  },
+  {
+   "id": "portsmouth",
+   "name": "Portsmouth City Council",
+   "type": "city",
+   "landing": "https://www.portsmouth.gov.uk/services/council-and-democracy/transparency/councillor-allowances-and-expenses",
+   "link": "^Members Allowances and Expenses for 20\\d\\d - 20\\d\\d",
+   "follow_link": "\\.csv",
+   "county": "Hampshire"
+  },
+  {
+   "id": "salford",
+   "name": "Salford City Council",
+   "type": "city",
+   "landing": "https://www.salford.gov.uk/your-council/councillors/members-allowances/",
+   "link": "allowances and expenses 20\\d\\d to 20\\d\\d",
+   "county": "Greater Manchester"
+  },
+  {
+   "id": "hull",
+   "name": "Hull City Council",
+   "type": "city",
+   "landing": "https://www.hull.gov.uk/downloads/download/9/allowances-paid-to-councillors-and-co-opted-members",
+   "link": "^Councillor allowances and expenses 20\\d\\d to 20\\d\\d",
+   "area": "Kingston upon Hull, City of",
+   "county": "East Riding of Yorkshire"
+  },
+  {
+   "id": "brighton-hove",
+   "name": "Brighton & Hove City Council",
+   "type": "city",
+   "landing": "https://www.brighton-hove.gov.uk/council-and-democracy/councillors-and-committees/councillors-allowances/members-allowances-year-ending-5-april-2019",
+   "link": "^Members allowances? year ending",
+   "area": "Brighton and Hove",
+   "county": "East Sussex"
+  },
+  {
+   "id": "stoke",
+   "name": "Stoke-on-Trent City Council",
+   "type": "city",
+   "url": "https://www.stoke.gov.uk/download/downloads/id/3274/2025-26_members_allowances_travel_and_subsistence.pdf",
+   "year": "2025-26",
+   "area": "Stoke-on-Trent",
+   "county": "Staffordshire"
+  },
+  {
+   "id": "gloucester",
+   "name": "Gloucester City Council",
+   "type": "city",
+   "url": "https://www.gloucester.gov.uk/media/htznfxt3/members-allowances-paid-2024-25.pdf",
+   "year": "2024-25",
+   "area": "Gloucestershire",
+   "county": "Gloucestershire"
   }
  ],
  "frameworks": [

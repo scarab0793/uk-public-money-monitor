@@ -555,6 +555,12 @@ def year_of(text):
     return None
 
 
+def year_ending(text):
+    """'Members allowances year ending 5 April 2025' -> '2024-25'."""
+    m = re.search(r"year ending\s+(?:\d{1,2}\s+)?(?:March|April)\s+(20\d\d)", text, re.I)
+    return f"{int(m.group(1)) - 1}-{int(m.group(1)) % 100:02d}" if m else None
+
+
 def short_year(text):
     """'Members Allowances 24-25.pdf' -> '2024-25' (only for sources that name years this way)."""
     for m in re.finditer(r"(?<!\d)(\d\d)\s*[-/_]\s*(\d\d)(?!\d)", text.replace("%20", " ")):
@@ -581,7 +587,7 @@ def discover(src):
     for url, label in links(src["landing"], page.text):
         hay = label + " " + url
         if pat.search(hay) and not re.search(src.get("exclude", r"$^"), hay, re.I):
-            y = year_of(label) or year_of(url) or (short_year(hay) if src.get("short_year") else None)
+            y = year_of(label) or year_of(url) or (short_year(hay) if src.get("short_year") else None) or year_ending(label)
             if y or src.get("undated"):
                 cands.append((y or "", url))
     if not cands:
