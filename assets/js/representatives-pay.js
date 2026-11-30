@@ -223,7 +223,7 @@
     const P = 'rp-' + kind + '-', city = kind === 'city';
     pane.append(el('p', { text: 'Loading councillors’ allowances…' }));
     loadCouncils().then(([d, geo]) => {
-      const CAT = { basic: 'Basic allowance', special_responsibility: 'Special responsibility allowances', civic: 'Chair / civic allowances', travel: 'Travel', subsistence: 'Subsistence', carers: 'Carers’ and dependants’ allowances', ict: 'Phone, broadband and IT', co_opted: 'Co-opted members', employer_costs: 'Employer’s National Insurance or pension (a cost to the council, not paid to the councillor)', other: 'Other headings' };
+      const CAT = { basic: 'Basic allowance', special_responsibility: 'Special responsibility allowances', civic: 'Chair / civic allowances', travel: 'Travel', subsistence: 'Subsistence', carers: 'Carers’ and dependants’ allowances', ict: 'Phone, broadband and IT', co_opted: 'Co-opted members', deduction: 'Deductions', employer_costs: 'Employer’s National Insurance or pension (a cost to the council, not paid to the councillor)', other: 'Other headings' };
       // city councils are grouped by the (ceremonial) county they are in, named in council-sources.json
       const countyOf = c => c.county || c.area || 'Other';
       const countySel = el('select', { id: P + 'county' });

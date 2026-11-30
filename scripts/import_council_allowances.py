@@ -45,6 +45,7 @@ CATEGORIES = [  # (category, pattern on the council's own heading), first match 
     ("subsistence", r"subsistence|meal|accommodation|hotel|overnight"),
     ("ict", r"\bict\b|broadband|telephone|phone|internet|computer|it allowance"),
     ("co_opted", r"co-?opted"),
+    ("deduction", r"deduct|recover|repaid|repayment"),
     ("other", r"."),
 ]
 NOT_A_NAME = re.compile(r"^(total|grand total|sub.?total|totals|overall|sum|councillor name|name|member|members)$", re.I)
@@ -79,7 +80,7 @@ def is_amount(cell):
     return bool(s) and bool(NUM_RE.match(s.replace(" ", "")))
 
 
-TOTAL_WORDS = r"(grand|overall|sum|total|totals|paid|claimed|amount|amounts|allowances?|payments?|expenses|and|of|cost|costs|er|£|annual|for|the|year|\(\d+\)|\W)"
+TOTAL_WORDS = r"(grand|overall|sum|total|totals|members?|paid|claimed|amount|amounts|allowances?|payments?|expenses|and|of|cost|costs|er|£|annual|for|the|year|\(\d+\)|\W)"
 
 
 def category(label):
@@ -213,10 +214,28 @@ def grid_from_words(pages):
     data = [i for i in data if all(min(abs(r - t[1]) for r in rights) <= 8 for t in amounts_of(lines[i][2]))]
     first = data[0]
     first_amount_x = min(t[0] for i in data for t in amounts_of(lines[i][2]))
+    edges = list(rights)
+    near = lambda x1: min(range(len(edges)), key=lambda q: abs(edges[q] - x1))
     centres = []
     for r in rights:
         xs = [(t[0] + t[1]) / 2 for i in data for t in amounts_of(lines[i][2]) if abs(t[1] - r) <= 8]
         centres.append(sum(xs) / len(xs) if xs else r - 20)
+    # A centred column (or a right-aligned one whose blanks are a centred "-") has no single right edge, so its
+    # amounts fall into two neighbouring clusters.  Neighbours that never both hold an amount in the same row and
+    # whose centres are close together are one column.
+    groups = [[q] for q in range(len(rights))]
+    used = [{near(t[1]) for t in amounts_of(lines[i][2])} for i in data]
+    gc = lambda g: sum(centres[q] for q in g) / len(g)
+    k = 0
+    while k + 1 < len(groups):
+        a, b = groups[k], groups[k + 1]
+        if abs(gc(a) - gc(b)) <= 20 and not any(u & set(a) and u & set(b) for u in used):
+            groups[k:k + 2] = [a + b]
+        else:
+            k += 1
+    col_of = {q: gi for gi, g in enumerate(groups) for q in g}
+    centres = [gc(g) for g in groups]
+    rights = [max(rights[q] for q in g) for g in groups]
     # header: lines on the first data row's page, above it, below any earlier paragraph (a gap of > 3 lines' height)
     pg, y_first, _ = lines[first]
     head = [l for l in lines[:first] if l[0] == pg and not amounts_of(l[2])]
@@ -247,8 +266,7 @@ def grid_from_words(pages):
         name = " ".join(t[2] for t in toks if t[1] < first_amount_x - 2 and not is_amount(t[2]))
         row = [name] + [""] * len(rights)
         for x0, x1, t in amounts_of(toks):
-            k = min(range(len(rights)), key=lambda q: abs(rights[q] - x1))
-            row[k + 1] = t
+            row[col_of[near(x1)] + 1] = t
         grid.append(row)
     return [grid]
 
@@ -330,7 +348,10 @@ def grids_for(url, content, ctype):
         return grid_from_pdf(content)
     if content[:2] == b"PK" or u.endswith((".xlsx", ".xls")) or "spreadsheet" in ctype or "excel" in ctype:
         return grid_from_sheet(content)
-    text = content.decode("utf-8", "replace")
+    try:
+        text = content.decode("utf-8")
+    except UnicodeDecodeError:  # some exports are Windows-1252 ('£' as a single byte)
+        text = content.decode("cp1252", "replace")
     if "csv" in ctype or u.endswith(".csv"):
         return [grid_from_csv(text)]
     return grids_from_html(text)
@@ -503,10 +524,26 @@ def summarise(parsed):
     for c in parsed["councillors"]:
         c["amounts"] = {h: v for h, v in c["amounts"].items() if h in used}
     cats = {h: category(h) for h in heads}
+    for c in parsed["councillors"]:  # a deduction column is printed as a positive amount taken off the total
+        for h in heads:
+            if cats[h] == "deduction" and c["amounts"].get(h, 0) > 0:
+                c["amounts"][h] = -c["amounts"][h]
     totals = [h for h in heads if cats[h] == "total"]
     # a 'Total' that only adds up allowances (before expenses) is a subtotal; the last total column is the overall one
     overall = totals[-1] if totals else None
     parts = [h for h in heads if cats[h] != "total"]
+    if overall is not None and parts and heads.index(overall) < heads.index(parts[-1]):
+        # a total column with headings after it: if it only adds up the headings before it (allowances before
+        # expenses), each councillor's total is the sum of every heading, checked against it through those headings
+        before = [h for h in parts if heads.index(h) < heads.index(overall)]
+        fits = lambda hs: all(abs(sum(c["amounts"].get(h, 0) for h in hs) - c["amounts"][overall]) <= 1.0
+                              for c in parsed["councillors"] if overall in c["amounts"])
+        if before and not fits(parts) and fits(before):
+            for c in parsed["councillors"]:
+                if overall in c["amounts"]:
+                    c["subtotal"] = c["amounts"].pop(overall)
+            heads = [h for h in heads if h != overall]
+            overall = None
     bad = []
     for c in parsed["councillors"]:
         s = round(sum(c["amounts"].get(h, 0) for h in parts), 2)
@@ -527,10 +564,52 @@ def summarise(parsed):
                 total_check=dict(column=overall, mismatches=bad[:20], rows_checked=len(parsed["councillors"]) if overall else 0))
 
 
+def read_blocks(grid):
+    """Statements laid out one councillor at a time: the name on a row of its own, a row per heading under it
+    (heading, then amounts, the last one the row's total), and often a 'Total <name>' row, which is kept as the
+    councillor's printed total so it is checked against the headings."""
+    marker = re.compile(r"^(inserted )?(header|detail|footer|continuation)$", re.I)  # report-writer row tags
+    rows = [[str(c).strip() for c in r if str(c).strip() and not marker.match(str(c).strip())] for r in grid]
+    text = lambda r: [c for c in r if not is_amount(c)]
+    nums = lambda r: [c for c in r if is_amount(c)]
+    people, order, cur = {}, [], None
+    for i, r in enumerate(rows):
+        if not r:
+            continue
+        nxt = next((x for x in rows[i + 1:] if x), [])
+        if len(r) == 1 and not nums(r) and len(text(nxt)) == 1 and nums(nxt) and not re.match(r"total\b", nxt[0], re.I) \
+                and not NOT_A_NAME.match(r[0]) and re.search(r"[A-Za-z]", r[0]) and len(r[0]) < 60:
+            cur = re.sub(r"\s+", " ", r[0])
+            if cur not in people:
+                people[cur] = {}
+                order.append(cur)
+            continue
+        if cur is None:
+            continue
+        t, n = text(r), nums(r)
+        if len(t) == 1 and n and re.fullmatch(r"total\s+" + re.escape(cur), re.sub(r"\s+", " ", t[0]), re.I):
+            people[cur]["Total"] = amount(n[-1])
+            cur = None
+        elif len(t) == 1 and n and not re.match(r"total\b", t[0], re.I):
+            h = re.sub(r"\s+", " ", t[0])
+            people[cur][h] = round(people[cur].get(h, 0) + (amount(n[-1]) or 0), 2)
+        elif t or n:
+            cur = None
+    order = [n for n in order if any(k != "Total" for k in people[n])]
+    if len(order) < 5:
+        return None
+    headings = []
+    for n in order:
+        for h in people[n]:
+            if h != "Total" and h not in headings:
+                headings.append(h)
+    return dict(headings=headings + ["Total"], councillors=[dict(name=n, amounts=people[n]) for n in order])
+
+
 def best_parse(grids, blank_headings=None):
     best = None
     for g in grids:
-        p = read_grid(g, blank_headings=blank_headings)
+        p = read_grid(g, blank_headings=blank_headings) or read_blocks(g)
         if p and (best is None or len(p["councillors"]) > len(best["councillors"])):
             best = p
     return best
@@ -553,6 +632,12 @@ def year_of(text):
         if b == a + 1:
             return f"{a}-{b % 100:02d}"
     return None
+
+
+def year_ending(text):
+    """'Members allowances year ending 5 April 2025' -> '2024-25'."""
+    m = re.search(r"year ending\s+(?:\d{1,2}\s+)?(?:March|April)\s+(20\d\d)", text, re.I)
+    return f"{int(m.group(1)) - 1}-{int(m.group(1)) % 100:02d}" if m else None
 
 
 def short_year(text):
@@ -581,7 +666,7 @@ def discover(src):
     for url, label in links(src["landing"], page.text):
         hay = label + " " + url
         if pat.search(hay) and not re.search(src.get("exclude", r"$^"), hay, re.I):
-            y = year_of(label) or year_of(url) or (short_year(hay) if src.get("short_year") else None)
+            y = year_of(label) or year_of(url) or (short_year(hay) if src.get("short_year") else None) or year_ending(label)
             if y or src.get("undated"):
                 cands.append((y or "", url))
     if not cands:
