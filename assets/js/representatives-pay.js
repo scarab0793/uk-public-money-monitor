@@ -16,6 +16,47 @@
     for (const r of rows) t.append(r instanceof Node ? r : el('tr', null, ...r.map(c => el('td', null, c instanceof Node ? c : document.createTextNode(c == null ? '' : String(c))))));
     return el('div', { class: 'table-wrap' }, t);
   };
+  // accent- and punctuation-insensitive text, so 'ynys mon' finds 'Ynys Môn' and 'queens park' finds 'Queen's Park'
+  const fold = t => (t || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+  // 0 = starts with, 1 = a word starts with, 2 = contains, 9 = no match
+  const rankText = (text, f) => { const t = fold(text); return t.startsWith(f) ? 0 : (' ' + t).includes(' ' + f) ? 1 : t.includes(f) ? 2 : 9; };
+  // Suggestions under a search box (combobox): find(f) returns [{title, sub, pick}] for the folded query f.
+  function suggest(q, sugg, prefix, find, emptyText) {
+    let matches = [], active = -1;
+    const isOpen = () => sugg.classList.contains('open');
+    function close() { sugg.classList.remove('open'); q.setAttribute('aria-expanded', 'false'); q.removeAttribute('aria-activedescendant'); active = -1; }
+    function setActive(i) {
+      const opts = sugg.querySelectorAll('.suggestion');
+      opts.forEach((o, j) => o.setAttribute('aria-selected', String(j === i)));
+      active = i;
+      if (opts[i]) { q.setAttribute('aria-activedescendant', opts[i].id); opts[i].scrollIntoView({ block: 'nearest' }); }
+    }
+    function choose(m) { close(); m.pick(); }
+    function open() {
+      const f = fold(q.value);
+      if (!f) { matches = []; close(); return; }
+      matches = find(f) || [];
+      sugg.replaceChildren(...(matches.length ? matches.map((m, i) => {
+        const o = el('button', { type: 'button', class: 'suggestion', role: 'option', id: prefix + i, 'aria-selected': 'false', tabindex: '-1' }, el('strong', { text: m.title }), m.sub ? el('small', { text: m.sub }) : null);
+        o.addEventListener('mousedown', e => e.preventDefault()); o.onclick = () => choose(m);
+        return o;
+      }) : [el('div', { class: 'empty', text: emptyText() })]));
+      sugg.classList.add('open'); q.setAttribute('aria-expanded', 'true'); active = -1;
+    }
+    q.addEventListener('keydown', e => {
+      if (e.key === 'Escape') { close(); return; }
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        if (!isOpen()) open();
+        if (matches.length) setActive((active + (e.key === 'ArrowDown' ? 1 : -1) + matches.length + (active < 0 && e.key === 'ArrowUp' ? 1 : 0)) % matches.length);
+      } else if (e.key === 'Enter') {
+        if (isOpen() && matches[active]) { e.preventDefault(); choose(matches[active]); } else close();
+      }
+    });
+    q.addEventListener('blur', close);
+    q.addEventListener('focus', () => q.value && open());
+    return open;
+  }
   const BUDGETS = [['staffing', 'Staffing (paying the MP’s staff)'], ['office', 'Office costs (constituency office, rent, equipment)'], ['accommodation', 'Accommodation (London or constituency home)'], ['travel', 'Travel and subsistence'], ['winding_up', 'Winding-up (closing the office after leaving)'], ['other', 'Other costs (security, disability support, contingency)']];
   const spend = (m, k) => (m.budgets[k] || {}).spend || 0;
   const businessTotal = m => BUDGETS.reduce((s, [k]) => s + spend(m, k), 0);
@@ -101,8 +142,6 @@
         detail.replaceChildren(el('h3', { text: m.name + (m.constituency ? ' · ' + m.constituency : '') }), ...parts, close);
         detail.hidden = false; detail.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       }
-      // accent- and punctuation-insensitive text, so 'ynys mon' finds 'Ynys Môn' and 'queens park' finds 'Queen's Park'
-      const fold = t => (t || '').normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
       const place = m => { const g = geo && geo.years[data.year] && geo.years[data.year][m.constituency]; return g ? { region: geo.regions[g[0]], areas: g[1].map(i => geo.areas[i]) } : null; };
       const seat = m => (m.constituency || '').replace(/\s+(BC|CC)$/, '');
       const geoMatch = m => {
@@ -156,40 +195,12 @@
         out.replaceChildren(rows.length ? table('MPs · ' + data.year + ' · select a name for every heading and claim', ['MP', 'Constituency', 'Salary paid', 'Additional salary', 'London Area Living Payment', 'Accommodation', 'Travel', 'Office', 'Staffing'], trs) : el('p', { text: 'No MPs match this search and filter.' }));
       }
       // ---- name suggestions as you type
-      let matches = [], active = -1;
-      function closeSugg() { sugg.classList.remove('open'); q.setAttribute('aria-expanded', 'false'); q.removeAttribute('aria-activedescendant'); active = -1; }
-      function setActive(i) {
-        const opts = sugg.querySelectorAll('.suggestion');
-        opts.forEach((o, j) => o.setAttribute('aria-selected', String(j === i)));
-        active = i;
-        if (opts[i]) { q.setAttribute('aria-activedescendant', opts[i].id); opts[i].scrollIntoView({ block: 'nearest' }); }
-      }
-      function pick(m) { q.value = m.name; closeSugg(); render(); showDetail(m); }
-      function openSugg() {
-        const f = fold(q.value);
-        if (!data || !f) { closeSugg(); return; }
-        const rank = m => { const n = fold(m.name), c = fold(seat(m)); return n.startsWith(f) ? 0 : (' ' + n).includes(' ' + f) ? 1 : c.startsWith(f) ? 2 : (' ' + c).includes(' ' + f) ? 3 : n.includes(f) || c.includes(f) ? 4 : 9; };
-        matches = listed().filter(geoMatch).map(m => [rank(m), m]).filter(x => x[0] < 9).sort((a, b) => a[0] - b[0] || a[1].name.localeCompare(b[1].name)).slice(0, 8).map(x => x[1]);
-        sugg.replaceChildren(...(matches.length ? matches.map((m, i) => {
-          const p = place(m);
-          const o = el('button', { type: 'button', class: 'suggestion', role: 'option', id: 'rp-mp-opt-' + i, 'aria-selected': 'false', tabindex: '-1' }, el('strong', { text: m.name }), el('small', { text: seat(m) + (p ? ' · ' + p.areas[0] : '') }));
-          o.addEventListener('mousedown', e => e.preventDefault()); o.onclick = () => pick(m);
-          return o;
-        }) : [el('div', { class: 'empty', text: 'No MP or constituency starts with that' + (regionSel.value || areaSel.value ? ' in the selected area' : '') })]));
-        sugg.classList.add('open'); q.setAttribute('aria-expanded', 'true'); active = -1;
-      }
-      q.addEventListener('keydown', e => {
-        if (e.key === 'Escape') { closeSugg(); return; }
-        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-          e.preventDefault();
-          if (!sugg.classList.contains('open')) openSugg();
-          if (matches.length) setActive((active + (e.key === 'ArrowDown' ? 1 : -1) + matches.length + (active < 0 && e.key === 'ArrowUp' ? 1 : 0)) % matches.length);
-        } else if (e.key === 'Enter') {
-          if (sugg.classList.contains('open') && matches[active]) { e.preventDefault(); pick(matches[active]); } else closeSugg();
-        }
-      });
-      q.addEventListener('blur', closeSugg);
-      q.addEventListener('focus', () => q.value && openSugg());
+      const openSugg = suggest(q, sugg, 'rp-mp-opt-', f => {
+        if (!data) return [];
+        const rank = m => { const n = rankText(m.name, f); return n < 9 ? n : rankText(seat(m), f) + 3; };
+        return listed().filter(geoMatch).map(m => [rank(m), m]).filter(x => x[0] < 9).sort((a, b) => a[0] - b[0] || a[1].name.localeCompare(b[1].name)).slice(0, 8)
+          .map(([, m]) => { const p = place(m); return { title: m.name, sub: seat(m) + (p ? ' · ' + p.areas[0] : ''), pick: () => { q.value = m.name; render(); showDetail(m); } }; });
+      }, () => 'No MP or constituency matches that' + (regionSel.value || areaSel.value ? ' in the selected area' : ''));
       function loadYear() {
         out.replaceChildren(el('p', { text: 'Loading…' })); detail.hidden = true;
         Promise.all([load(yearSel.value.replace(/^data\/representatives\//, '')), geoP]).then(([d, g]) => { data = d; geo = g; buildGeo(); render(); }).catch(() => out.replaceChildren(el('p', { text: 'MP data is not available right now.' })));
@@ -207,13 +218,38 @@
   // ---------------------------------------------------------------- councillors
   box.append(addTab('councillors', 'County and city councillors', pane => {
     pane.append(el('p', { text: 'Loading councillors’ allowances…' }));
-    load('councillors.json').then(d => {
+    Promise.all([load('councillors.json'), load('constituency-areas.json').catch(() => null)]).then(([d, geo]) => {
       const CAT = { basic: 'Basic allowance', special_responsibility: 'Special responsibility allowances', civic: 'Chair / civic allowances', travel: 'Travel', subsistence: 'Subsistence', carers: 'Carers’ and dependants’ allowances', ict: 'Phone, broadband and IT', co_opted: 'Co-opted members', employer_costs: 'Employer’s National Insurance or pension (a cost to the council, not paid to the councillor)', other: 'Other headings' };
-      const typeSel = el('select', { id: 'rp-cl-type' }, el('option', { value: '', text: 'County and city councils' }), el('option', { value: 'county', text: 'County councils' }), el('option', { value: 'city', text: 'City councils' }));
-      const out = el('div'), detail = el('div', { class: 'card', hidden: '' });
-      function showCouncil(c) {
+      const typeSel = el('select', { id: 'rp-cl-type' }, el('option', { value: '', text: 'All' }), el('option', { value: 'county', text: 'County councils' }), el('option', { value: 'city', text: 'City councils' }));
+      const q = el('input', { id: 'rp-cl-query', type: 'search', placeholder: 'Council or councillor', autocomplete: 'off', role: 'combobox', 'aria-autocomplete': 'list', 'aria-expanded': 'false', 'aria-controls': 'rp-cl-suggestions' });
+      const sugg = el('div', { id: 'rp-cl-suggestions', class: 'suggestions', role: 'listbox', 'aria-label': 'Matching councils and councillors' });
+      const regionSel = el('select', { id: 'rp-cl-region' });
+      const out = el('div'), people = el('div'), detail = el('div', { class: 'card', hidden: '' });
+      // Region: the council's area in the ONS county/unitary list (via constituency-areas.json), else its nation.
+      const areaRegion = {};
+      if (geo) for (const y of Object.values(geo.years)) for (const [r, as] of Object.values(y)) for (const a of as) areaRegion[fold(geo.areas[a])] = geo.regions[r];
+      const NATION = { wales: 'Wales', scotland: 'Scotland', 'northern ireland': 'Northern Ireland', 'northern-ireland': 'Northern Ireland' };
+      for (const c of d.councils) {
+        const base = fold(c.name.replace(/\s+(County|City|Borough|District)?\s*Council$/i, ''));
+        const hit = Object.keys(areaRegion).find(a => a === base) || Object.keys(areaRegion).find(a => a.startsWith(base + ' '));
+        c._region = hit ? areaRegion[hit] : NATION[(c.nation || '').toLowerCase()] || null;
+      }
+      const basicTop = c => { const v = c.councillors.map(x => Object.entries(x.amounts).find(([h]) => (c.headings.find(y => y.label === h) || {}).category === 'basic')).filter(Boolean).map(([, v]) => v); return v.length ? Math.max(...v) : null; };
+      const tns = c => (c.totals_by_category.travel || 0) + (c.totals_by_category.subsistence || 0);
+      const SORTS = { total: ['total paid', c => c.total || 0], basic: ['basic allowance', c => basicTop(c) || 0], sra: ['special responsibility allowances', c => c.totals_by_category.special_responsibility || 0], travel: ['travel and subsistence', tns], count: ['number of councillors', c => c.councillors.length] };
+      const sortSel = el('select', { id: 'rp-cl-sort' }, el('option', { value: 'name:asc', text: 'Name A to Z' }), el('option', { value: 'name:desc', text: 'Name Z to A' }),
+        ...Object.entries(SORTS).flatMap(([k, [t]]) => [el('option', { value: k + ':desc', text: (k === 'count' ? 'Most ' : 'Highest ') + t }), el('option', { value: k + ':asc', text: (k === 'count' ? 'Fewest ' : 'Lowest ') + t })]));
+      const regions = [...new Set(d.councils.map(c => c._region).filter(Boolean))].sort((a, b) => ((geo && geo.regions.indexOf(a)) - (geo && geo.regions.indexOf(b))) || a.localeCompare(b));
+      regionSel.append(el('option', { value: '', text: 'All' }), ...regions.map(r => el('option', { value: r, text: r + ' (' + d.councils.filter(c => c._region === r).length + ')' })));
+      const inScope = c => (!typeSel.value || c.type === typeSel.value) && (!regionSel.value || c._region === regionSel.value);
+      function showCouncil(c, person) {
         const heads = c.headings.map(h => h.label);
-        const rows = c.councillors.map(x => [x.name, ...heads.map(h => x.amounts[h] == null ? '' : pence(x.amounts[h]))]);
+        let mark = null;
+        const rows = c.councillors.map(x => {
+          const tr = el('tr', x === person ? { class: 'hit' } : null, el('td', { text: x.name }), ...heads.map(h => el('td', { text: x.amounts[h] == null ? '' : pence(x.amounts[h]) })));
+          if (x === person) mark = tr;
+          return tr;
+        });
         const cats = Object.entries(c.totals_by_category).map(([k, v]) => [CAT[k] || k, pounds(v)]);
         const close = el('button', { type: 'button', text: 'Close' }); close.onclick = () => { detail.hidden = true; };
         detail.replaceChildren(el('h3', { text: c.name + ' · ' + (c.year || '') }),
@@ -221,28 +257,49 @@
           table('Paid, by heading', ['Heading', 'Total'], cats),
           table('Each councillor, under the council’s own headings', ['Councillor', ...heads], rows),
           el('p', { class: 'small' }, 'Source: ', ext(c.source, c.name + ' statement of allowances paid ' + (c.year || '')), ' (', ext(c.landing, 'council page'), ')'), close);
-        detail.hidden = false; detail.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        detail.hidden = false;
+        (mark || detail).scrollIntoView({ behavior: 'smooth', block: mark ? 'center' : 'nearest' });
       }
       function render() {
-        const list = d.councils.filter(c => !typeSel.value || c.type === typeSel.value);
+        const [field, order] = sortSel.value.split(':'), dir = order === 'asc' ? 1 : -1, f = fold(q.value);
+        const scoped = d.councils.filter(inScope);
+        const named = c => !f || fold(c.name).includes(f);
+        const who = f ? scoped.flatMap(c => c.councillors.filter(x => fold(x.name).includes(f)).map(x => [c, x])) : [];
+        const list = scoped.filter(c => named(c) || who.some(([k]) => k === c));
+        const key = SORTS[field] && SORTS[field][1];
+        list.sort(key ? (a, b) => (key(a) - key(b)) * dir || a.name.localeCompare(b.name) : (a, b) => a.name.localeCompare(b.name) * dir);
         const trs = list.map(c => {
           const b = el('button', { type: 'button', class: 'linklike', text: c.name }); b.onclick = () => showCouncil(c);
-          const basic = c.councillors.map(x => Object.entries(x.amounts).find(([h]) => (c.headings.find(y => y.label === h) || {}).category === 'basic')).filter(Boolean).map(([, v]) => v);
-          const top = basic.length ? Math.max(...basic) : null;
-          const sra = c.totals_by_category.special_responsibility || 0;
-          return el('tr', null, el('td', null, b), el('td', { text: c.year || '', style: 'white-space:nowrap' }), el('td', { text: String(c.councillors.length) }), el('td', { text: top == null ? '—' : pounds(top) }),
-            el('td', { text: pounds(sra) }), el('td', { text: pounds((c.totals_by_category.travel || 0) + (c.totals_by_category.subsistence || 0)) }), el('td', { text: pounds(c.total) }));
+          const top = basicTop(c);
+          return el('tr', null, el('td', null, b, c._region ? el('small', { class: 'muted', style: 'display:block', text: c._region }) : null), el('td', { text: c.year || '', style: 'white-space:nowrap' }), el('td', { text: String(c.councillors.length) }), el('td', { text: top == null ? '—' : pounds(top) }),
+            el('td', { text: pounds(c.totals_by_category.special_responsibility || 0) }), el('td', { text: pounds(tns(c)) }), el('td', { text: pounds(c.total) }));
         });
-        out.replaceChildren(table('Councils · select one to see every councillor', ['Council', 'Year', 'Councillors', 'Basic allowance for a full year', 'Special responsibility allowances', 'Travel and subsistence', 'Total paid'], trs));
+        out.replaceChildren(list.length ? table('Councils · select one to see every councillor', ['Council', 'Year', 'Councillors', 'Basic allowance for a full year', 'Special responsibility allowances', 'Travel and subsistence', 'Total paid'], trs) : el('p', { text: 'No council or councillor matches this search and filter.' }));
+        if (!who.length) { people.replaceChildren(); return; }
+        who.sort(field === 'name' ? (a, b) => a[1].name.localeCompare(b[1].name) * dir : (a, b) => ((a[1].total || 0) - (b[1].total || 0)) * dir || a[1].name.localeCompare(b[1].name));
+        people.replaceChildren(table('Councillors matching “' + q.value.trim() + '”' + (who.length > 200 ? ' · first 200 of ' + who.length : ''), ['Councillor', 'Council', 'Total paid'], who.slice(0, 200).map(([c, x]) => {
+          const b = el('button', { type: 'button', class: 'linklike', text: x.name }); b.onclick = () => showCouncil(c, x);
+          return el('tr', null, el('td', null, b), el('td', { text: c.name }), el('td', { text: x.total == null ? '—' : pence(x.total) }));
+        })));
       }
-      typeSel.onchange = render;
+      const openSugg = suggest(q, sugg, 'rp-cl-opt-', f => {
+        const scoped = d.councils.filter(inScope);
+        const cs = scoped.map(c => [rankText(c.name, f), { title: c.name, sub: [c.type === 'city' ? 'City council' : 'County council', c._region].filter(Boolean).join(' · '), pick: () => { q.value = c.name; render(); showCouncil(c); } }]);
+        const ps = scoped.flatMap(c => c.councillors.map(x => [rankText(x.name, f) + 3, { title: x.name, sub: 'Councillor · ' + c.name, pick: () => { q.value = x.name; render(); showCouncil(c, x); } }]));
+        return cs.concat(ps).filter(x => x[0] < 9).sort((a, b) => a[0] - b[0] || a[1].title.localeCompare(b[1].title)).slice(0, 8).map(x => x[1]);
+      }, () => 'No council or councillor matches that' + (regionSel.value || typeSel.value ? ' with these filters' : ''));
+      q.addEventListener('input', () => { render(); openSugg(); });
+      typeSel.onchange = render; regionSel.onchange = render; sortSel.onchange = render;
       const fw = (d.frameworks || []).map(f => el('div', null, el('h4', { text: f.title }), el('p', { class: 'result', text: pounds(f.basic) }), el('p', { class: 'small', text: f.note + ' ' }, ext(f.source, f.publisher))));
       const gaps = (d.not_covered || []).length ? el('details', null, el('summary', { text: 'Councils not covered yet, and why' }), el('ul', null, ...d.not_covered.map(g => el('li', null, g.name + ': ' + g.reason + ' ', g.source ? ext(g.source, 'council page') : '')))) : '';
       pane.replaceChildren(
         el('p', { text: 'Councillors are not salaried employees. They receive allowances under their council’s members’ allowances scheme: a basic allowance paid to every councillor, special responsibility allowances for roles such as leader, cabinet member or committee chair, and travel, subsistence and carers’ expenses. In England each council sets its own amounts after advice from an independent remuneration panel, and must publish what each councillor was paid under each heading.' }),
         fw.length ? el('div', { class: 'grid' }, ...fw) : '',
-        el('div', { class: 'filters' }, el('div', null, el('label', { for: 'rp-cl-type', text: 'Show' }), typeSel)), detail, out, gaps,
-        el('p', { class: 'small', text: d.legal_basis || '' }));
+        el('div', { class: 'filters' }, el('div', null, el('label', { for: 'rp-cl-query', text: 'Search' }), el('div', { class: 'search-wrap' }, q, sugg)),
+          regions.length ? el('div', null, el('label', { for: 'rp-cl-region', text: 'Region or nation' }), regionSel) : null,
+          el('div', null, el('label', { for: 'rp-cl-type', text: 'Council type' }), typeSel), el('div', null, el('label', { for: 'rp-cl-sort', text: 'Sort by' }), sortSel)),
+        detail, out, people, gaps,
+        el('p', { class: 'small', text: d.legal_basis || '' }), geo ? el('p', { class: 'small', text: 'Regions: ONS local authority and region lookups, the same source as the MP list.' }) : null);
       render();
     }).catch(() => pane.replaceChildren(el('p', { text: 'Councillor data is not available right now.' })));
   }));
