@@ -46,10 +46,20 @@
     load('mps-index.json').then(idx => {
       const rates = idx.rates || {}, mp = rates.mp_salary || [], ch = rates.committee_chair_salary || [];
       const yearSel = el('select', { id: 'rp-mp-year' }, ...idx.years.map(y => el('option', { value: y.file, text: y.year })));
-      const q = el('input', { id: 'rp-mp-query', placeholder: 'MP or constituency', autocomplete: 'off' });
-      const SORTS = { name: ['Name', null], personal: ['Highest personal pay', personal], business: ['Highest business costs', businessTotal], accommodation: ['Highest accommodation costs', m => spend(m, 'accommodation')], travel: ['Highest travel costs', m => spend(m, 'travel')] };
+      const q = el('input', { id: 'rp-mp-query', type: 'search', placeholder: 'Start typing an MP or constituency', autocomplete: 'off', role: 'combobox', 'aria-autocomplete': 'list', 'aria-expanded': 'false', 'aria-controls': 'rp-mp-suggestions' });
+      const sugg = el('div', { id: 'rp-mp-suggestions', class: 'suggestions', role: 'listbox', 'aria-label': 'Matching MPs' });
+      const SORTS = { name: ['Name', null], personal: ['Personal pay (salary and payments)', personal], business: ['Business costs (total)', businessTotal], staffing: ['Staffing costs', m => spend(m, 'staffing')], office: ['Office costs', m => spend(m, 'office')], accommodation: ['Accommodation costs', m => spend(m, 'accommodation')], travel: ['Travel costs', m => spend(m, 'travel')] };
       const sortSel = el('select', { id: 'rp-mp-sort' }, ...Object.entries(SORTS).map(([v, [t]]) => el('option', { value: v, text: t })));
-      const head = el('div'), out = el('div'), detail = el('div', { class: 'card', hidden: '' });
+      const orderSel = el('select', { id: 'rp-mp-order' }, el('option', { value: 'desc' }), el('option', { value: 'asc' }));
+      const regionSel = el('select', { id: 'rp-mp-region' }), areaSel = el('select', { id: 'rp-mp-area' });
+      const geoBox = [el('div', null, el('label', { for: 'rp-mp-region', text: 'Region or nation' }), regionSel), el('div', null, el('label', { for: 'rp-mp-area', text: 'County or unitary authority' }), areaSel)];
+      geoBox.forEach(b => { b.hidden = true; });
+      function orderLabels() {
+        const named = sortSel.value === 'name', o = orderSel.options;
+        o[0].text = named ? 'A to Z' : 'Highest first'; o[1].text = named ? 'Z to A' : 'Lowest first';
+      }
+      sortSel.value = 'name'; orderSel.value = 'desc'; orderLabels();
+      const head = el('div'), out = el('div'), detail = el('div', { class: 'card', hidden: '' }), geoNote = el('p', { class: 'small', hidden: '' });
       const ratesBox = el('div', { class: 'grid' },
         el('div', null, el('h4', { text: 'MP salary, from ' + (mp[0] || [''])[0] }), el('p', { class: 'result', text: pounds((mp[0] || [])[1]) }),
           el('p', { class: 'small', text: 'Set by IPSA, the same for every MP. ' + (mp[1] ? 'From ' + mp[1][0] + ': ' + pounds(mp[1][1]) + '.' : '') })),
@@ -64,9 +74,9 @@
           el('p', { class: 'small', text: 'Ministers in the Commons get their MP salary plus a ministerial salary. “Claimed” is what ministers actually take; it is lower because ministers have not taken the increases since 2010. Ministers in the Lords receive only the ministerial salary.' }),
           table(null, ['Post', 'House', 'Entitled', 'Claimed'], rows), ext(ms.page, 'Cabinet Office: salaries of members of His Majesty’s Government'));
       }
-      pane.replaceChildren(ratesBox, ministers || '', el('div', { class: 'filters' }, el('div', null, el('label', { for: 'rp-mp-year', text: 'Financial year' }), yearSel), el('div', null, el('label', { for: 'rp-mp-query', text: 'Search' }), q), el('div', null, el('label', { for: 'rp-mp-sort', text: 'Sort by' }), sortSel)), head, detail, out,
-        el('p', { class: 'small' }, 'Source: ', ext(idx.page, 'IPSA annual publication of MPs’ budgets, costs and claims'), ' and ', ext(rates.page || idx.page, 'IPSA: MPs’ pay and pensions'), '. Business costs pay for running an MP’s office and staff; they are not income to the MP. Accommodation and travel are paid to let MPs work in two places.'));
-      let data = null;
+      pane.replaceChildren(ratesBox, ministers || '', el('div', { class: 'filters' }, el('div', null, el('label', { for: 'rp-mp-year', text: 'Financial year' }), yearSel), el('div', null, el('label', { for: 'rp-mp-query', text: 'Search' }), el('div', { class: 'search-wrap' }, q, sugg)), ...geoBox, el('div', null, el('label', { for: 'rp-mp-sort', text: 'Sort by' }), sortSel), el('div', null, el('label', { for: 'rp-mp-order', text: 'Order' }), orderSel)), head, detail, out,
+        el('p', { class: 'small' }, 'Source: ', ext(idx.page, 'IPSA annual publication of MPs’ budgets, costs and claims'), ' and ', ext(rates.page || idx.page, 'IPSA: MPs’ pay and pensions'), '. Business costs pay for running an MP’s office and staff; they are not income to the MP. Accommodation and travel are paid to let MPs work in two places.'), geoNote);
+      let data = null, geo = null;
       function showDetail(m) {
         const b = BUDGETS.map(([k, label]) => { const x = m.budgets[k] || {}; return [label, x.budget == null ? (x.spend == null ? '—' : 'No cap') : pounds(x.budget), x.spend == null ? '—' : pounds(x.spend), x.reason || '']; });
         const parts = [
@@ -95,26 +105,106 @@
         detail.replaceChildren(el('h3', { text: m.name + (m.constituency ? ' · ' + m.constituency : '') }), ...parts, close);
         detail.hidden = false; detail.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       }
+      // accent- and punctuation-insensitive text, so 'ynys mon' finds 'Ynys Môn' and 'queens park' finds 'Queen's Park'
+      const fold = t => (t || '').normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+      const place = m => { const g = geo && geo.years[data.year] && geo.years[data.year][m.constituency]; return g ? { region: geo.regions[g[0]], areas: g[1].map(i => geo.areas[i]) } : null; };
+      const seat = m => (m.constituency || '').replace(/\s+(BC|CC)$/, '');
+      const geoMatch = m => {
+        const p = place(m);
+        if (regionSel.value && (!p || p.region !== regionSel.value)) return false;
+        if (areaSel.value && (!p || !p.areas.includes(areaSel.value))) return false;
+        return true;
+      };
+      const listed = () => data.mps.filter(m => personal(m) || businessTotal(m));
+      function fillSelect(sel, all, counts, keep) {
+        const names = Object.keys(counts).sort((a, b) => all ? 0 : a.localeCompare(b));
+        sel.replaceChildren(el('option', { value: '', text: all }), ...names.map(n => el('option', { value: n, text: n + ' (' + counts[n] + ')' })));
+        sel.value = names.includes(keep) ? keep : '';
+      }
+      function buildGeo() {
+        const ok = !!(geo && geo.years[data.year]);
+        geoBox.forEach(b => { b.hidden = !ok; });
+        geoNote.hidden = !ok;
+        if (!ok) { regionSel.value = areaSel.value = ''; return; }
+        const rc = {}, ac = {};
+        for (const r of geo.regions) rc[r] = 0;
+        for (const m of listed()) {
+          const p = place(m); if (!p) continue;
+          rc[p.region]++;
+          if (!regionSel.value || p.region === regionSel.value) for (const a of p.areas) ac[a] = (ac[a] || 0) + 1;
+        }
+        for (const r of Object.keys(rc)) if (!rc[r]) delete rc[r];
+        const keepR = regionSel.value, keepA = areaSel.value;
+        regionSel.replaceChildren(el('option', { value: '', text: 'All regions and nations' }), ...Object.keys(rc).map(n => el('option', { value: n, text: n + ' (' + rc[n] + ')' })));
+        regionSel.value = rc[keepR] ? keepR : '';
+        fillSelect(areaSel, 'All counties and unitary authorities', ac, keepA);
+        const src = geo.sources.find(x => x.boundaries === (+data.year.slice(0, 4) >= 2024 ? '2024' : '2010')) || geo.sources[0];
+        geoNote.replaceChildren('Regions, counties and unitary authorities: ', ext(src.url, 'ONS ' + src.title), ', with English regions from the ONS local authority to region lookup. A constituency that crosses a boundary is listed under every county or unitary authority it covers.' + (+data.year.slice(0, 4) === 2024 ? ' 2024-25 spans the July 2024 election; constituencies are placed using the new boundaries where the name exists in both.' : ''));
+        geoNote.hidden = false;
+      }
       function render() {
-        const f = q.value.trim().toLowerCase(), key = SORTS[sortSel.value][1];
-        let rows = data.mps.filter(m => (personal(m) || businessTotal(m)) && (!f || (m.name + ' ' + (m.constituency || '')).toLowerCase().includes(f)));
-        rows = key ? rows.sort((a, b) => key(b) - key(a)) : rows.sort((a, b) => a.name.localeCompare(b.name));
+        const f = fold(q.value), key = SORTS[sortSel.value][1], dir = orderSel.value === 'asc' ? 1 : -1;
+        const all = listed();
+        let rows = all.filter(m => geoMatch(m) && (!f || fold(m.name + ' ' + (m.constituency || '')).includes(f)));
+        rows = rows.sort(key ? (a, b) => (key(a) - key(b)) * dir || a.name.localeCompare(b.name) : (a, b) => a.name.localeCompare(b.name) * -dir);
         const t = data.totals;
-        head.replaceChildren(el('p', { class: 'small', role: 'status', text: data.mps.length + ' MPs in ' + data.year + ' (including those who left or arrived during the year). Salaries paid: ' + pounds(t.basic_salary) + '; additional salaries: ' + pounds(t.additional_salary) + '; business costs: ' + pounds(BUDGETS.reduce((s, [k]) => s + (t['spend_' + k] || 0), 0)) + ', of which staffing ' + pounds(t.spend_staffing) + '.' }));
+        head.replaceChildren(el('p', { class: 'small', role: 'status', text: (rows.length === all.length ? '' : 'Showing ' + rows.length + ' of ' + all.length + ' MPs. ') + data.mps.length + ' MPs in ' + data.year + ' (including those who left or arrived during the year). Salaries paid: ' + pounds(t.basic_salary) + '; additional salaries: ' + pounds(t.additional_salary) + '; business costs: ' + pounds(BUDGETS.reduce((s, [k]) => s + (t['spend_' + k] || 0), 0)) + ', of which staffing ' + pounds(t.spend_staffing) + '.' }));
         const trs = rows.slice(0, 700).map(m => {
           const b = el('button', { type: 'button', class: 'linklike', text: m.name }); b.onclick = () => showDetail(m);
-          return el('tr', null, el('td', null, b), el('td', { text: m.constituency || '' }), el('td', { text: pounds(m.pay.basic_salary) }),
+          const p = place(m);
+          return el('tr', null, el('td', null, b), el('td', null, seat(m), p ? el('small', { class: 'muted', style: 'display:block', text: p.areas.join(', ') + ' · ' + p.region }) : null), el('td', { text: pounds(m.pay.basic_salary) }),
             el('td', { text: m.pay.additional_salary ? pounds(m.pay.additional_salary) + ' (' + (m.pay.additional_salary_reason || '') + ')' : '—' }),
             el('td', { text: m.pay.lalp ? pounds(m.pay.lalp) : '—' }), el('td', { text: pounds(spend(m, 'accommodation')) }), el('td', { text: pounds(spend(m, 'travel')) }),
             el('td', { text: pounds(spend(m, 'office')) }), el('td', { text: pounds(spend(m, 'staffing')) }));
         });
-        out.replaceChildren(table('MPs · ' + data.year + ' · select a name for every heading and claim', ['MP', 'Constituency', 'Salary paid', 'Additional salary', 'London Area Living Payment', 'Accommodation', 'Travel', 'Office', 'Staffing'], trs));
+        out.replaceChildren(rows.length ? table('MPs · ' + data.year + ' · select a name for every heading and claim', ['MP', 'Constituency', 'Salary paid', 'Additional salary', 'London Area Living Payment', 'Accommodation', 'Travel', 'Office', 'Staffing'], trs) : el('p', { text: 'No MPs match this search and filter.' }));
       }
+      // ---- name suggestions as you type
+      let matches = [], active = -1;
+      function closeSugg() { sugg.classList.remove('open'); q.setAttribute('aria-expanded', 'false'); q.removeAttribute('aria-activedescendant'); active = -1; }
+      function setActive(i) {
+        const opts = sugg.querySelectorAll('.suggestion');
+        opts.forEach((o, j) => o.setAttribute('aria-selected', String(j === i)));
+        active = i;
+        if (opts[i]) { q.setAttribute('aria-activedescendant', opts[i].id); opts[i].scrollIntoView({ block: 'nearest' }); }
+      }
+      function pick(m) { q.value = m.name; closeSugg(); render(); showDetail(m); }
+      function openSugg() {
+        const f = fold(q.value);
+        if (!data || !f) { closeSugg(); return; }
+        const rank = m => { const n = fold(m.name), c = fold(seat(m)); return n.startsWith(f) ? 0 : (' ' + n).includes(' ' + f) ? 1 : c.startsWith(f) ? 2 : (' ' + c).includes(' ' + f) ? 3 : n.includes(f) || c.includes(f) ? 4 : 9; };
+        matches = listed().filter(geoMatch).map(m => [rank(m), m]).filter(x => x[0] < 9).sort((a, b) => a[0] - b[0] || a[1].name.localeCompare(b[1].name)).slice(0, 8).map(x => x[1]);
+        sugg.replaceChildren(...(matches.length ? matches.map((m, i) => {
+          const p = place(m);
+          const o = el('button', { type: 'button', class: 'suggestion', role: 'option', id: 'rp-mp-opt-' + i, 'aria-selected': 'false', tabindex: '-1' }, el('strong', { text: m.name }), el('small', { text: seat(m) + (p ? ' · ' + p.areas[0] : '') }));
+          o.addEventListener('mousedown', e => e.preventDefault()); o.onclick = () => pick(m);
+          return o;
+        }) : [el('div', { class: 'empty', text: 'No MP or constituency starts with that' + (regionSel.value || areaSel.value ? ' in the selected area' : '') })]));
+        sugg.classList.add('open'); q.setAttribute('aria-expanded', 'true'); active = -1;
+      }
+      q.addEventListener('keydown', e => {
+        if (e.key === 'Escape') { closeSugg(); return; }
+        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+          e.preventDefault();
+          if (!sugg.classList.contains('open')) openSugg();
+          if (matches.length) setActive((active + (e.key === 'ArrowDown' ? 1 : -1) + matches.length + (active < 0 && e.key === 'ArrowUp' ? 1 : 0)) % matches.length);
+        } else if (e.key === 'Enter') {
+          if (sugg.classList.contains('open') && matches[active]) { e.preventDefault(); pick(matches[active]); } else closeSugg();
+        }
+      });
+      q.addEventListener('blur', closeSugg);
+      q.addEventListener('focus', () => q.value && openSugg());
       function loadYear() {
         out.replaceChildren(el('p', { text: 'Loading…' })); detail.hidden = true;
-        load(yearSel.value.replace(/^data\/representatives\//, '')).then(d => { data = d; render(); }).catch(() => out.replaceChildren(el('p', { text: 'MP data is not available right now.' })));
+        Promise.all([load(yearSel.value.replace(/^data\/representatives\//, '')), geoP]).then(([d, g]) => { data = d; geo = g; buildGeo(); render(); }).catch(() => out.replaceChildren(el('p', { text: 'MP data is not available right now.' })));
       }
-      q.addEventListener('input', () => data && render()); sortSel.onchange = () => data && render(); yearSel.onchange = loadYear;
+      const geoP = load('constituency-areas.json').catch(() => null);
+      q.addEventListener('input', () => { if (data) { render(); openSugg(); } });
+      sortSel.onchange = () => { orderLabels(); data && render(); };
+      orderSel.onchange = () => data && render();
+      regionSel.onchange = () => { if (data) { buildGeo(); render(); } };
+      areaSel.onchange = () => data && render();
+      yearSel.onchange = loadYear;
       loadYear();
     }).catch(() => pane.replaceChildren(el('p', { text: 'MP pay data is not available right now.' })));
   }));

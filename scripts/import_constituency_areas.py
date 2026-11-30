@@ -50,11 +50,13 @@ def get_json(session, url, params=None):
 
 
 def fetch_layer(session, service_url):
-    url = service_url.rstrip("/") + "/0/query"
+    layer = service_url.rstrip("/") + "/0"
+    oid = get_json(session, layer, {"f": "json"}).get("objectIdField") or "ObjectId"  # older layers use FID
+    url = layer + "/query"
     rows, offset = [], 0
     while True:
         d = get_json(session, url, {"where": "1=1", "outFields": "*", "returnGeometry": "false", "f": "json",
-                                    "resultOffset": offset, "resultRecordCount": 2000, "orderByFields": "ObjectId"})
+                                    "resultOffset": offset, "resultRecordCount": 2000, "orderByFields": oid})
         feats = [f["attributes"] for f in d.get("features", [])]
         rows += feats
         if not feats or not d.get("exceededTransferLimit"):
