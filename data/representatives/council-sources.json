@@ -183,7 +183,8 @@
    "type": "city",
    "landing": "https://www.salford.gov.uk/your-council/councillors/members-allowances/",
    "link": "allowances and expenses 20\\d\\d to 20\\d\\d",
-   "county": "Greater Manchester"
+   "county": "Greater Manchester",
+   "exclude": "/your-council/"
   },
   {
    "id": "hull",
