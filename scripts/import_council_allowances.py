@@ -621,7 +621,7 @@ def import_council(src):
     year = s.pop("year", None) or year
     if not year:
         raise RuntimeError("could not tell which year the statement covers: " + url)
-    return dict(id=src["id"], name=src["name"], type=src["type"], nation=src.get("nation", "England"), year=year,
+    return dict(id=src["id"], name=src["name"], type=src["type"], nation=src.get("nation", "England"), year=year, **({"area": src["area"]} if src.get("area") else {}),
                 source=url, landing=src.get("landing", url), **s)
 
 

@@ -230,7 +230,7 @@
       if (geo) for (const y of Object.values(geo.years)) for (const [r, as] of Object.values(y)) for (const a of as) areaRegion[fold(geo.areas[a])] = geo.regions[r];
       const NATION = { wales: 'Wales', scotland: 'Scotland', 'northern ireland': 'Northern Ireland', 'northern-ireland': 'Northern Ireland' };
       for (const c of d.councils) {
-        const base = fold(c.name.replace(/\s+(County|City|Borough|District)?\s*Council$/i, ''));
+        const base = fold(c.area || c.name.replace(/\s+(County|City|Borough|District)?\s*Council$/i, ''));
         const hit = Object.keys(areaRegion).find(a => a === base) || Object.keys(areaRegion).find(a => a.startsWith(base + ' '));
         c._region = hit ? areaRegion[hit] : NATION[(c.nation || '').toLowerCase()] || null;
       }
