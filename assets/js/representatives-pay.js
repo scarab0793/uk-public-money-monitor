@@ -117,7 +117,7 @@
       };
       const listed = () => data.mps.filter(m => personal(m) || businessTotal(m));
       function fillSelect(sel, all, counts, keep) {
-        const names = Object.keys(counts).sort((a, b) => all ? 0 : a.localeCompare(b));
+        const names = Object.keys(counts).sort((a, b) => a.localeCompare(b));
         sel.replaceChildren(el('option', { value: '', text: all }), ...names.map(n => el('option', { value: n, text: n + ' (' + counts[n] + ')' })));
         sel.value = names.includes(keep) ? keep : '';
       }

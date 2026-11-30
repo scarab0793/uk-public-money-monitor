@@ -24,7 +24,7 @@ SITE = 'UK Public Money Monitor'
 
 # Script and stylesheet versions: bump when the file changes so browsers fetch the new copy.
 V = {
-    'site.css': '20261130b',
+    'site.css': '20261130c',
     'page-map.js': '20261130a',
     'router.js': '20261130a',
     'global-search.js': '20261130a',
