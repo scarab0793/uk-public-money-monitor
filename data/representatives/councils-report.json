@@ -136,6 +136,13 @@
   "status": "updated",
   "year": "2025-26"
  },
+ "southampton": {
+  "checked_at": "2026-11-30T20:52:44Z",
+  "councillors": 55,
+  "source": "https://southampton.gov.uk/council-democracy/councillors/members-allowances/members-allowances-2025-26/",
+  "status": "updated",
+  "year": "2025-26"
+ },
  "staffordshire": {
   "checked_at": "2026-11-30T20:25:07Z",
   "councillors": 115,
