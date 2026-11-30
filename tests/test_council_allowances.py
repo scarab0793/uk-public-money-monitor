@@ -20,6 +20,28 @@ FIFIELD STEPHAN                £12,075.00       £20,958.96     £33,033.96    
 
 
 class CouncilAllowanceTests(unittest.TestCase):
+    def test_column_totals_check(self):
+        grid = [["Member", "Basic Allowance", "Special Responsibility Allowance", "Travel"],
+                ["AHMED A", "18,876.00", "0.00", "10.00"], ["ALDEN D", "18,876.00", "5,658.00", "0.00"],
+                ["Grand Total", "37,752.00", "5,658.00", "10.00"]]
+        s = ca.summarise(ca.read_grid(grid))
+        self.assertEqual(s["column_check"], {"rows_checked": 2, "mismatches": []})
+        grid[2][2], grid[2][3] = "0.00", "5,658.00"  # a value read into the wrong column
+        s = ca.summarise(ca.read_grid(grid))
+        self.assertEqual(len(s["column_check"]["mismatches"]), 2)
+
+    def test_second_table_merged(self):
+        grid = [["COUNCILLOR", "Basic", "Special", "TOTAL"], ["", "Allowance", "Responsibility Allowance", ""],
+                ["ADAMS M", "£17,466.96", "£1,783.74", "£19,250.70"], ["CARR S", "£17,466.96", "£872.04", "£18,339.00"],
+                ["COUNCILLOR", "Travel", "Subsistence", "TOTAL"], ["", "Expenses", "Expenses", ""],
+                ["ADAMS M", "", "", ""], ["CARR S", "£72.90", "", "£72.90"]]
+        s = ca.summarise(ca.read_grid(grid))
+        carr = next(c for c in s["councillors"] if c["name"] == "CARR S")
+        self.assertEqual(len(s["councillors"]), 2)
+        self.assertEqual(carr["amounts"]["Travel Expenses"], 72.9)
+        self.assertEqual(carr["total"], 18411.9)
+        self.assertEqual(s["total_check"]["mismatches"], [])
+
     def test_years(self):
         for t in ["2025-26", "2025/2026", "Expenses and allowances 2025 to 2026", "membersallowances202526.pdf",
                   "1 April 2025 to 31 March 2026", "council-members-allowances-2025-2026.xlsx"]:

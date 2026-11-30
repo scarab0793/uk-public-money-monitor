@@ -384,13 +384,40 @@ def read_grid(grid, name_col_hint=None):
                 newest = max(str(r[pc]) for r in grid[hdr + 1:])
                 grid = grid[:hdr + 1] + [r for r in grid[hdr + 1:] if str(r[pc]) == newest]
     extra = {j: h for j, h in enumerate(head) if j != name_col and re.search(r"ward|division|party|group|role|position|post", h, re.I)}
-    rows = []
-    for r in grid[hdr + 1:]:
-        r = r + [""] * (len(head) - len(r))
+    rows, section, col_checks, extra_heads = [], [], [], []
+    by_name, sec_head, total_key = {}, None, next((head[j] for j in amount_cols if re.fullmatch(r"total", head[j] or "", re.I)), None)
+    body = grid[hdr + 1:]
+    i = -1
+    while i + 1 < len(body):
+        i += 1
+        r = body[i] + [""] * (len(head) - len(body[i]))
         name = re.sub(r"\s+", " ", str(r[name_col])).strip()
+        cells = [str(c).strip() for c in r if str(c).strip()]
+        if rows and len(cells) >= 2 and not any(is_amount(c) for c in cells) and re.match(r"^(councillor|member|name|independent|statutory|co-?opted)", name, re.I) \
+                and any(re.search(r"\btotal\b|allowance|expense|travel|subsistence", c, re.I) for c in cells[1:]):
+            # a second table further down (e.g. travel and subsistence listed separately): its own column headings
+            # apply to the rows under it, and its rows are added to the councillors already read
+            sec_head = [re.sub(r"\s+", " ", str(c)).strip() for c in r]
+            while i + 1 < len(body) and not any(is_amount(c) for c in body[i + 1] if str(c).strip()) and sum(1 for c in body[i + 1] if str(c).strip()) >= 1 \
+                    and not str((body[i + 1] + [""] * len(head))[name_col]).strip():
+                i += 1
+                sec_head = [(a + " " + str(b)).strip() for a, b in zip(sec_head, body[i] + [""] * len(sec_head))]
+            section = []
+            continue
+        if re.match(r"^(total|grand total|sub-?total)\b", name, re.I) and section:
+            # a printed column-total row: the rows above it (since the last total row) must add up to it, column by
+            # column.  This is what proves a PDF's columns were read in the right place when it has no total column.
+            tot = {head[j]: amount(r[j]) for j in amount_cols if j != name_col and head[j] and is_amount(r[j] or "-") and r[j] != ""}
+            if tot:
+                bad = [f"{h}: rows {round(sum(x['amounts'].get(h, 0) for x in section), 2)} vs printed {v}" for h, v in tot.items()
+                       if v is not None and abs(sum(x["amounts"].get(h, 0) for x in section) - v) > 1.0]
+                col_checks.append(dict(rows=len(section), mismatches=bad))
+            section = []
+            continue
         if not name or NOT_A_NAME.match(name) or re.match(r"^(total|grand total|sub-?total)\b", name, re.I) or is_amount(name):
             continue
-        vals = {head[j]: amount(r[j]) for j in amount_cols if j != name_col and head[j] and is_amount(r[j] or "-") and r[j] != ""}
+        hd = head if sec_head is None else [total_key or "Total" if re.fullmatch(r"total", h, re.I) else h for h in sec_head]
+        vals = {hd[j]: amount(r[j]) for j in amount_cols if j != name_col and hd[j] and is_amount(r[j] or "-") and r[j] != ""}
         if not vals or all(v in (None, 0) for v in vals.values()) and not any(str(r[j]).strip() for j in amount_cols):
             continue
         if not any(is_amount(r[j]) for j in amount_cols if j != name_col and r[j]):
@@ -399,11 +426,24 @@ def read_grid(grid, name_col_hint=None):
         for j, h in extra.items():
             if str(r[j]).strip():
                 rec[h.lower()] = str(r[j]).strip()
+        if sec_head is not None and rec["name"] in by_name:
+            old = by_name[rec["name"]]["amounts"]
+            for k, v in rec["amounts"].items():
+                old[k] = round(old.get(k, 0) + v, 2)
+            for k in rec["amounts"]:
+                if k not in extra_heads and k not in head:
+                    extra_heads.append(k)
+            continue
         if any(x["name"] == rec["name"] and x["amounts"] == rec["amounts"] for x in rows):
             continue  # the same row published twice
+        for k in rec["amounts"]:
+            if k not in head and k not in extra_heads:
+                extra_heads.append(k)
         rows.append(rec)
-    headings = [head[j] for j in amount_cols if j != name_col and head[j]]
-    return dict(headings=headings, councillors=rows, year=file_year) if rows else None
+        by_name.setdefault(rec["name"], rec)
+        section.append(rec)
+    headings = [head[j] for j in amount_cols if j != name_col and head[j]] + extra_heads
+    return dict(headings=headings, councillors=rows, year=file_year, column_checks=col_checks) if rows else None
 
 
 def read_long(grid, hdr):
@@ -467,7 +507,9 @@ def summarise(parsed):
     for c in parsed["councillors"]:
         for h in parts:
             by_cat[cats[h]] = round(by_cat.get(cats[h], 0) + c["amounts"].get(h, 0), 2)
+    cc = parsed.get("column_checks") or []
     return dict(headings=[dict(label=h, category=cats[h]) for h in heads], councillors=parsed["councillors"], year=parsed.get("year"),
+                column_check=dict(rows_checked=sum(x["rows"] for x in cc), mismatches=[m for x in cc for m in x["mismatches"]][:20]) if cc else None,
                 totals_by_category=by_cat, total=round(sum(c["total"] for c in parsed["councillors"]), 2),
                 total_check=dict(column=overall, mismatches=bad[:20], rows_checked=len(parsed["councillors"]) if overall else 0))
 
@@ -500,6 +542,15 @@ def year_of(text):
     return None
 
 
+def short_year(text):
+    """'Members Allowances 24-25.pdf' -> '2024-25' (only for sources that name years this way)."""
+    for m in re.finditer(r"(?<!\d)(\d\d)\s*[-/_]\s*(\d\d)(?!\d)", text.replace("%20", " ")):
+        a, b = int(m.group(1)), int(m.group(2))
+        if b == a + 1 and 10 <= a <= 89:
+            return f"20{a:02d}-{b:02d}"
+    return None
+
+
 def links(page_url, text):
     out = []
     for href, label in re.findall(r'<a[^>]+href="([^"]+)"[^>]*>(.*?)</a>', text, re.S):
@@ -517,7 +568,7 @@ def discover(src):
     for url, label in links(src["landing"], page.text):
         hay = label + " " + url
         if pat.search(hay) and not re.search(src.get("exclude", r"$^"), hay, re.I):
-            y = year_of(label) or year_of(url)
+            y = year_of(label) or year_of(url) or (short_year(hay) if src.get("short_year") else None)
             if y or src.get("undated"):
                 cands.append((y or "", url))
     if not cands:
@@ -542,8 +593,13 @@ def import_council(src):
     if not parsed or len(parsed["councillors"]) < src.get("min_councillors", 20):
         raise RuntimeError(f"could not read councillors from {url} ({0 if not parsed else len(parsed['councillors'])} rows)")
     s = summarise(parsed)
+    cc = s.get("column_check")
     if r.content[:4] == b"%PDF" and not s["total_check"]["column"]:
-        raise RuntimeError("PDF statement without a total column to check the columns against; not used")
+        # no per-row total to check against: the printed column totals must cover (nearly) every row and match
+        if not cc or cc["rows_checked"] < 0.9 * len(s["councillors"]):
+            raise RuntimeError("PDF statement without a total column or column totals to check the columns against; not used")
+        if cc["mismatches"]:
+            raise RuntimeError(f"columns do not add up to the printed totals, e.g. {cc['mismatches'][0]}")
     names = [c["name"] for c in s["councillors"]]
     if len(set(names)) < len(names):
         raise RuntimeError(f"{len(names) - len(set(names))} councillors listed twice")

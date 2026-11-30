@@ -89,6 +89,44 @@
    "landing": "https://newcastle.gov.uk/your-council-and-democracy/councillors-and-democracy/councillors/members-allowances",
    "link": "Members Allowances Paid",
    "exclude": "members-allowances-paid$"
+  },
+  {
+   "id": "leeds",
+   "name": "Leeds City Council",
+   "type": "city",
+   "landing": "https://datamillnorth.org/dataset/ep6xw/councillor-allowances-and-council-tax-summons",
+   "link": "Members%20Allowances%20\\d\\d-\\d\\d\\.pdf",
+   "short_year": true
+  },
+  {
+   "id": "bradford",
+   "name": "Bradford Council",
+   "type": "city",
+   "landing": "https://bradford.gov.uk/your-council/council-budgets-and-spending/statement-of-councillors-earnings",
+   "link": "Members Statement of Earnings for year ending"
+  },
+  {
+   "id": "york",
+   "name": "City of York Council",
+   "type": "city",
+   "landing": "https://york.gov.uk/CouncillorsExpenses",
+   "link": "Allowances and expenses data for 20\\d\\d",
+   "follow_link": "download|\\.csv|\\.xlsx"
+  },
+  {
+   "id": "plymouth",
+   "name": "Plymouth City Council",
+   "type": "city",
+   "landing": "https://www.plymouth.gov.uk/members-allowances-202324",
+   "link": "^Members allowances 20\\d\\d/\\d\\d"
+  },
+  {
+   "id": "leicester",
+   "name": "Leicester City Council",
+   "type": "city",
+   "landing": "https://www.data.gov.uk/dataset/37518154-d5b1-43c5-8353-9254009e353a/members-expenses-2024-2025",
+   "link": "members-expenses-2023-onwards\\.csv",
+   "undated": true
   }
  ],
  "frameworks": [
