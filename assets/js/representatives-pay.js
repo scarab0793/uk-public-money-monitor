@@ -46,19 +46,15 @@
     load('mps-index.json').then(idx => {
       const rates = idx.rates || {}, mp = rates.mp_salary || [], ch = rates.committee_chair_salary || [];
       const yearSel = el('select', { id: 'rp-mp-year' }, ...idx.years.map(y => el('option', { value: y.file, text: y.year })));
-      const q = el('input', { id: 'rp-mp-query', type: 'search', placeholder: 'Start typing an MP or constituency', autocomplete: 'off', role: 'combobox', 'aria-autocomplete': 'list', 'aria-expanded': 'false', 'aria-controls': 'rp-mp-suggestions' });
+      const q = el('input', { id: 'rp-mp-query', type: 'search', placeholder: 'Name or constituency', autocomplete: 'off', role: 'combobox', 'aria-autocomplete': 'list', 'aria-expanded': 'false', 'aria-controls': 'rp-mp-suggestions' });
       const sugg = el('div', { id: 'rp-mp-suggestions', class: 'suggestions', role: 'listbox', 'aria-label': 'Matching MPs' });
-      const SORTS = { name: ['Name', null], personal: ['Personal pay (salary and payments)', personal], business: ['Business costs (total)', businessTotal], staffing: ['Staffing costs', m => spend(m, 'staffing')], office: ['Office costs', m => spend(m, 'office')], accommodation: ['Accommodation costs', m => spend(m, 'accommodation')], travel: ['Travel costs', m => spend(m, 'travel')] };
-      const sortSel = el('select', { id: 'rp-mp-sort' }, ...Object.entries(SORTS).map(([v, [t]]) => el('option', { value: v, text: t })));
-      const orderSel = el('select', { id: 'rp-mp-order' }, el('option', { value: 'desc' }), el('option', { value: 'asc' }));
+      const SORTS = { name: ['Name', null], personal: ['personal pay', personal], business: ['business costs', businessTotal], staffing: ['staffing costs', m => spend(m, 'staffing')], office: ['office costs', m => spend(m, 'office')], accommodation: ['accommodation costs', m => spend(m, 'accommodation')], travel: ['travel costs', m => spend(m, 'travel')] };
+      // one control for field and direction: value is "field:asc" or "field:desc"
+      const sortSel = el('select', { id: 'rp-mp-sort' }, el('option', { value: 'name:asc', text: 'Name A to Z' }), el('option', { value: 'name:desc', text: 'Name Z to A' }),
+        ...Object.entries(SORTS).filter(([k]) => k !== 'name').flatMap(([k, [t]]) => [el('option', { value: k + ':desc', text: 'Highest ' + t }), el('option', { value: k + ':asc', text: 'Lowest ' + t })]));
       const regionSel = el('select', { id: 'rp-mp-region' }), areaSel = el('select', { id: 'rp-mp-area' });
-      const geoBox = [el('div', null, el('label', { for: 'rp-mp-region', text: 'Region or nation' }), regionSel), el('div', null, el('label', { for: 'rp-mp-area', text: 'County or unitary authority' }), areaSel)];
+      const geoBox = [el('div', null, el('label', { for: 'rp-mp-region', text: 'Region or nation' }), regionSel), el('div', null, el('label', { for: 'rp-mp-area', text: 'County / authority', title: 'County council or unitary authority (ONS)' }), areaSel)];
       geoBox.forEach(b => { b.hidden = true; });
-      function orderLabels() {
-        const named = sortSel.value === 'name', o = orderSel.options;
-        o[0].text = named ? 'A to Z' : 'Highest first'; o[1].text = named ? 'Z to A' : 'Lowest first';
-      }
-      sortSel.value = 'name'; orderSel.value = 'desc'; orderLabels();
       const head = el('div'), out = el('div'), detail = el('div', { class: 'card', hidden: '' }), geoNote = el('p', { class: 'small', hidden: '' });
       const ratesBox = el('div', { class: 'grid' },
         el('div', null, el('h4', { text: 'MP salary, from ' + (mp[0] || [''])[0] }), el('p', { class: 'result', text: pounds((mp[0] || [])[1]) }),
@@ -74,7 +70,7 @@
           el('p', { class: 'small', text: 'Ministers in the Commons get their MP salary plus a ministerial salary. “Claimed” is what ministers actually take; it is lower because ministers have not taken the increases since 2010. Ministers in the Lords receive only the ministerial salary.' }),
           table(null, ['Post', 'House', 'Entitled', 'Claimed'], rows), ext(ms.page, 'Cabinet Office: salaries of members of His Majesty’s Government'));
       }
-      pane.replaceChildren(ratesBox, ministers || '', el('div', { class: 'filters' }, el('div', null, el('label', { for: 'rp-mp-year', text: 'Financial year' }), yearSel), el('div', null, el('label', { for: 'rp-mp-query', text: 'Search' }), el('div', { class: 'search-wrap' }, q, sugg)), ...geoBox, el('div', null, el('label', { for: 'rp-mp-sort', text: 'Sort by' }), sortSel), el('div', null, el('label', { for: 'rp-mp-order', text: 'Order' }), orderSel)), head, detail, out,
+      pane.replaceChildren(ratesBox, ministers || '', el('div', { class: 'filters' }, el('div', null, el('label', { for: 'rp-mp-year', text: 'Financial year' }), yearSel), el('div', null, el('label', { for: 'rp-mp-query', text: 'Search' }), el('div', { class: 'search-wrap' }, q, sugg)), ...geoBox, el('div', null, el('label', { for: 'rp-mp-sort', text: 'Sort by' }), sortSel)), head, detail, out,
         el('p', { class: 'small' }, 'Source: ', ext(idx.page, 'IPSA annual publication of MPs’ budgets, costs and claims'), ' and ', ext(rates.page || idx.page, 'IPSA: MPs’ pay and pensions'), '. Business costs pay for running an MP’s office and staff; they are not income to the MP. Accommodation and travel are paid to let MPs work in two places.'), geoNote);
       let data = null, geo = null;
       function showDetail(m) {
@@ -135,18 +131,18 @@
         }
         for (const r of Object.keys(rc)) if (!rc[r]) delete rc[r];
         const keepR = regionSel.value, keepA = areaSel.value;
-        regionSel.replaceChildren(el('option', { value: '', text: 'All regions and nations' }), ...Object.keys(rc).map(n => el('option', { value: n, text: n + ' (' + rc[n] + ')' })));
+        regionSel.replaceChildren(el('option', { value: '', text: 'All' }), ...Object.keys(rc).map(n => el('option', { value: n, text: n + ' (' + rc[n] + ')' })));
         regionSel.value = rc[keepR] ? keepR : '';
-        fillSelect(areaSel, 'All counties and unitary authorities', ac, keepA);
+        fillSelect(areaSel, 'All', ac, keepA);
         const src = geo.sources.find(x => x.boundaries === (+data.year.slice(0, 4) >= 2024 ? '2024' : '2010')) || geo.sources[0];
         geoNote.replaceChildren('Regions, counties and unitary authorities: ', ext(src.url, 'ONS ' + src.title), ', with English regions from the ONS local authority to region lookup. A constituency that crosses a boundary is listed under every county or unitary authority it covers.' + (+data.year.slice(0, 4) === 2024 ? ' 2024-25 spans the July 2024 election; constituencies are placed using the new boundaries where the name exists in both.' : ''));
         geoNote.hidden = false;
       }
       function render() {
-        const f = fold(q.value), key = SORTS[sortSel.value][1], dir = orderSel.value === 'asc' ? 1 : -1;
+        const [field, order] = sortSel.value.split(':'), f = fold(q.value), key = SORTS[field][1], dir = order === 'asc' ? 1 : -1;
         const all = listed();
         let rows = all.filter(m => geoMatch(m) && (!f || fold(m.name + ' ' + (m.constituency || '')).includes(f)));
-        rows = rows.sort(key ? (a, b) => (key(a) - key(b)) * dir || a.name.localeCompare(b.name) : (a, b) => a.name.localeCompare(b.name) * -dir);
+        rows = rows.sort(key ? (a, b) => (key(a) - key(b)) * dir || a.name.localeCompare(b.name) : (a, b) => a.name.localeCompare(b.name) * dir);
         const t = data.totals;
         head.replaceChildren(el('p', { class: 'small', role: 'status', text: (rows.length === all.length ? '' : 'Showing ' + rows.length + ' of ' + all.length + ' MPs. ') + data.mps.length + ' MPs in ' + data.year + ' (including those who left or arrived during the year). Salaries paid: ' + pounds(t.basic_salary) + '; additional salaries: ' + pounds(t.additional_salary) + '; business costs: ' + pounds(BUDGETS.reduce((s, [k]) => s + (t['spend_' + k] || 0), 0)) + ', of which staffing ' + pounds(t.spend_staffing) + '.' }));
         const trs = rows.slice(0, 700).map(m => {
@@ -200,8 +196,7 @@
       }
       const geoP = load('constituency-areas.json').catch(() => null);
       q.addEventListener('input', () => { if (data) { render(); openSugg(); } });
-      sortSel.onchange = () => { orderLabels(); data && render(); };
-      orderSel.onchange = () => data && render();
+      sortSel.onchange = () => data && render();
       regionSel.onchange = () => { if (data) { buildGeo(); render(); } };
       areaSel.onchange = () => data && render();
       yearSel.onchange = loadYear;
