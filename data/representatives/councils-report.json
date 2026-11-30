@@ -12,14 +12,23 @@
   "status": "failed_kept_previous"
  },
  "brighton-hove": {
-  "checked_at": "2026-11-30T20:46:55Z",
-  "error": "20 rows do not add up to their total, e.g. Alexander M: parts 28268.73 vs total 27617.49",
-  "status": "failed_kept_previous"
+  "checked_at": "2026-11-30T20:47:59Z",
+  "councillors": 55,
+  "source": "https://www.brighton-hove.gov.uk/sites/default/files/2026-06/2025-26%20-%20Members%20Allowance%20figures.pdf",
+  "status": "updated",
+  "year": "2025-26"
  },
  "bristol": {
   "checked_at": "2026-11-30T20:25:07Z",
   "councillors": 70,
   "source": "https://www.bristol.gov.uk/files/documents/10849-councillors-statement-of-allowances-paid-2025-2026",
+  "status": "updated",
+  "year": "2025-26"
+ },
+ "cambridge": {
+  "checked_at": "2026-11-30T20:47:59Z",
+  "councillors": 42,
+  "source": "https://www.cambridge.gov.uk/media/mdybyveh/councillor-allowances.pdf",
   "status": "updated",
   "year": "2025-26"
  },
@@ -43,8 +52,8 @@
   "year": "2025-26"
  },
  "hull": {
-  "checked_at": "2026-11-30T20:46:55Z",
-  "error": "10 rows do not add up to their total, e.g. Robinson: parts 0 vs total 33128.64",
+  "checked_at": "2026-11-30T20:47:59Z",
+  "error": "15 rows do not add up to their total, e.g. Drake-Davis: parts 37046.87 vs total 36956.68",
   "status": "failed_kept_previous"
  },
  "leeds": {
@@ -94,6 +103,11 @@
   "error": "49 councillors listed twice",
   "status": "failed_kept_previous"
  },
+ "oxford": {
+  "checked_at": "2026-11-30T20:47:59Z",
+  "error": "403 Client Error: Forbidden for url: https://mycouncil.oxford.gov.uk/documents/s90458/MembersAllowancesPublicNotice2526.docx.pdf",
+  "status": "failed_kept_previous"
+ },
  "plymouth": {
   "checked_at": "2026-11-30T20:25:07Z",
   "councillors": 57,
@@ -102,12 +116,14 @@
   "year": "2025-26"
  },
  "portsmouth": {
-  "checked_at": "2026-11-30T20:46:55Z",
-  "error": "could not read councillors from https://data.portsmouth.gov.uk/media/tables/members-annual-remuneration-2025-2026-.csv (0 rows)",
-  "status": "failed_kept_previous"
+  "checked_at": "2026-11-30T20:47:59Z",
+  "councillors": 43,
+  "source": "https://data.portsmouth.gov.uk/media/tables/members-annual-remuneration-2025-2026-.csv",
+  "status": "updated",
+  "year": "2025-26"
  },
  "salford": {
-  "checked_at": "2026-11-30T20:46:55Z",
+  "checked_at": "2026-11-30T20:47:59Z",
   "error": "4 councillors listed twice",
   "status": "failed_kept_previous"
  },
@@ -126,7 +142,7 @@
   "year": "2025-26"
  },
  "stoke": {
-  "checked_at": "2026-11-30T20:46:55Z",
+  "checked_at": "2026-11-30T20:47:59Z",
   "error": "PDF statement without a total column or column totals to check the columns against; not used",
   "status": "failed_kept_previous"
  },
@@ -146,9 +162,11 @@
   "year": "2025-26"
  },
  "wakefield": {
-  "checked_at": "2026-11-30T20:46:55Z",
-  "error": "could not read councillors from https://www.wakefield.gov.uk/media/nvbdwegl/members-expenses-2025-2026.xlsx (0 rows)",
-  "status": "failed_kept_previous"
+  "checked_at": "2026-11-30T20:47:59Z",
+  "councillors": 64,
+  "source": "https://www.wakefield.gov.uk/media/nvbdwegl/members-expenses-2025-2026.xlsx",
+  "status": "updated",
+  "year": "2025-26"
  },
  "warwickshire": {
   "checked_at": "2026-11-30T20:25:07Z",
