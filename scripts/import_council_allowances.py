@@ -614,16 +614,26 @@ def import_council(src):
 
 def main(argv):
     if argv[:1] == ["--grid"]:
-        r = get(argv[1])
-        for g in grids_for(argv[1], r.content, r.headers.get("content-type", "")):
+        for u in argv[1:]:
+            show_grids(u)
+        return 0
+    return refresh(argv)
+
+
+def show_grids(url):
+        print("##### ", url)
+        r = get(url)
+        for g in grids_for(url, r.content, r.headers.get("content-type", "")):
             print("=== GRID", len(g), "rows")
             for row in g[:200]:
                 print(" | ".join(row))
             p = read_grid(g)
             if p:
                 s = summarise(p)
-                print("PARSED", len(s["councillors"]), "councillors; headings", json.dumps(s["headings"]), "total", s["total"], "check", json.dumps(s["total_check"])[:400])
-        return 0
+                print("PARSED", len(s["councillors"]), "councillors; headings", json.dumps(s["headings"]), "total", s["total"], "check", json.dumps(s["total_check"])[:400], json.dumps(s.get("column_check"))[:400])
+
+
+def refresh(argv):
     reg = json.loads(REGISTRY.read_text())
     out = json.loads(OUT.read_text()) if OUT.exists() else {}
     report = json.loads(REPORT.read_text()) if REPORT.exists() else {}
