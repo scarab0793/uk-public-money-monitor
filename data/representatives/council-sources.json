@@ -213,13 +213,22 @@
    "county": "Staffordshire"
   },
   {
-   "id": "gloucester",
-   "name": "Gloucester City Council",
+   "id": "cambridge",
+   "name": "Cambridge City Council",
    "type": "city",
-   "url": "https://www.gloucester.gov.uk/media/htznfxt3/members-allowances-paid-2024-25.pdf",
-   "year": "2024-25",
-   "area": "Gloucestershire",
-   "county": "Gloucestershire"
+   "landing": "https://www.cambridge.gov.uk/councillors-duties-conduct-and-allowances",
+   "link": "^Councillor allowances received 20\\d\\d",
+   "area": "Cambridgeshire",
+   "county": "Cambridgeshire"
+  },
+  {
+   "id": "oxford",
+   "name": "Oxford City Council",
+   "type": "city",
+   "url": "https://mycouncil.oxford.gov.uk/documents/s90458/MembersAllowancesPublicNotice2526.docx.pdf",
+   "year": "2025-26",
+   "area": "Oxfordshire",
+   "county": "Oxfordshire"
   }
  ],
  "frameworks": [

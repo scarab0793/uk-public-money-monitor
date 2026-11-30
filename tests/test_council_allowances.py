@@ -42,6 +42,45 @@ class CouncilAllowanceTests(unittest.TestCase):
         self.assertEqual(carr["total"], 18411.9)
         self.assertEqual(s["total_check"]["mismatches"], [])
 
+    def test_blocks_layout(self):
+        grid = [["header", "", "Member", "Description", "Allowances", "Other", "Total"]]
+        for i in range(6):
+            n = f"Person{i}, A"
+            grid += [["INSERTED HEADER", "", n, "", "", "", ""],
+                     ["INSERTED DETAIL", "", "", "Members Basic Allowance", "13908", "0", "13908"],
+                     ["INSERTED DETAIL", "", "", "Members Special Responsibility Allowance", "100", "0", "100"],
+                     ["INSERTED FOOTER", "", "Total " + n, "", "14008", "0", "14008" if i else "14009"]]
+        s = ca.summarise(ca.best_parse([grid]))
+        self.assertEqual(len(s["councillors"]), 6)
+        self.assertEqual(s["totals_by_category"]["basic"], 6 * 13908)
+        self.assertEqual(len(s["total_check"]["mismatches"]), 0)
+        grid[4][-1] = "15000"
+        self.assertEqual(len(ca.summarise(ca.best_parse([grid]))["total_check"]["mismatches"]), 1)
+
+    def test_deduction_and_subtotal(self):
+        grid = [["Councillor", "Basic Allowance", "SRA", "Deduction", "Total"],
+                ["Alexander M", "14,609.40", "13,333.71", "325.62", "27,617.49"], ["Allen J", "14,609.40", "", "", "14,609.40"]]
+        s = ca.summarise(ca.read_grid(grid))
+        self.assertEqual(s["total_check"]["mismatches"], [])
+        self.assertEqual(s["councillors"][0]["total"], 27617.49)
+        grid = [["Councillor", "Basic", "SRA", "Total", "Mileage"],
+                ["Drake-Davis", "18404.68", "18552.00", "36956.68", "78.69"], ["Beeson", "18404.68", "0.00", "18404.68", ""]]
+        s = ca.summarise(ca.read_grid(grid))
+        self.assertEqual(s["total_check"]["mismatches"], [])
+        self.assertEqual(s["councillors"][0]["total"], 37035.37)
+
+    def test_centred_column_split_in_two(self):
+        # '£0.00' and '£5,846.88' centred in the same column end at different x: one column, not two
+        rows = [("Dennett Paul", "£75,044.04", 120, ("£5,846.88", 230)), ("Asumu Hilaria", "£12,789.96", 120, ("£0.00", 220)),
+                ("Barnes Michele", "£12,789.96", 120, ("£12,379.68", 232)), ("Brabiner Maria", "£12,789.96", 120, ("£0.00", 220))]
+        words = [(10, 10, 60, 18, "Name"), (80, 10, 120, 18, "Basic"), (190, 10, 240, 18, "Special")]
+        for k, (name, basic, bx, (sra, sx)) in enumerate(rows):
+            y = 30 + 12 * k
+            words += [(10, y, 60, y + 8, name), (bx - 45, y, bx, y + 8, basic), (sx - 4 * len(sra) - (5 if sx > 225 else 0), y, sx, y + 8, sra)]
+        grid = ca.grid_from_words([words])[0]
+        self.assertEqual(len(grid[0]), 3)
+        self.assertEqual([r[2] for r in grid[1:]], ["£5,846.88", "£0.00", "£12,379.68", "£0.00"])
+
     def test_semicolon_csv(self):
         grid = ca.grid_from_csv("Member Name;Basic Allowance\nAdatia;12900.0\n")
         self.assertEqual(grid[1], ["Adatia", "12900.0"])
