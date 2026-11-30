@@ -24,7 +24,7 @@ SITE = 'UK Public Money Monitor'
 
 # Script and stylesheet versions: bump when the file changes so browsers fetch the new copy.
 V = {
-    'site.css': '20261130a',
+    'site.css': '20261130b',
     'page-map.js': '20261130a',
     'router.js': '20261130a',
     'global-search.js': '20261130a',
@@ -99,6 +99,14 @@ PAGES = [
          lead='Where every figure comes from, how often it is refreshed and what is not covered yet.',
          scripts=['sources.js']),
 ]
+# Headings in the side menu (pages not listed sit at the top, without a heading).
+GROUP = {
+    'tax-receipts': 'Where it comes from', 'calculator': 'Where it comes from', 'council-tax': 'Where it comes from',
+    'spending': 'Where it goes', 'regions': 'Where it goes', 'welfare': 'Where it goes', 'nhs': 'Where it goes',
+    'council-spending': 'Where it goes', 'grants': 'Where it goes', 'overseas-aid': 'Where it goes', 'major-projects': 'Where it goes',
+    'contracts': 'Who receives it', 'civil-service-pay': 'Who receives it', 'representatives-pay': 'Who receives it',
+    'public-finances': 'The whole picture', 'sources': 'The whole picture',
+}
 COMMON_SCRIPTS = ['page-map.js', 'router.js', 'global-search.js', 'table-download.js']
 
 
@@ -113,9 +121,17 @@ def asset(name):
 
 def page_html(page, body):
     slug = page['slug']
-    nav = ''.join(
-        f'<a href="{href(p["slug"])}"' + (' aria-current="page"' if p['slug'] == slug else '') + f'>{p["nav"]}</a>'
-        for p in PAGES)
+    nav, group = '', None
+    for p in PAGES:
+        g = GROUP.get(p['slug'])
+        if g != group:
+            if group is not None:
+                nav += '</ul>'
+            nav += (f'<p class="nav-group">{g}</p>' if g else '') + '<ul>'
+            group = g
+        nav += (f'<li><a href="{href(p["slug"])}"' + (' aria-current="page"' if p['slug'] == slug else '')
+                + f'>{p["nav"]}</a></li>')
+    nav += '</ul>'
     title = SITE if slug == 'index' else f'{page["title"]} · {SITE}'
     intro = ''
     if page.get('lead'):
@@ -138,10 +154,11 @@ def page_html(page, body):
         '<input id="global-search" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="global-suggestions" autocomplete="off" placeholder="Try hospital, HS2, Capita, Leeds, VAT, Ukraine">'
         '<div id="global-suggestions" class="suggestions" role="listbox"></div></div>'
         '<p id="global-status" class="small" role="status"></p></header>'
-        f'<nav class="topnav" aria-label="Sections">{nav}</nav>\n'
+        '<div class="layout">'
         f'<main>{intro}\n{body.strip()}\n'
         '<p class="small">Prototype v0.2 · Sources must be independently verified before figures are published · '
         '<a href="https://github.com/scarab0793/uk-public-money-monitor">Open-source project</a></p></main>\n'
+        f'<nav class="sidenav" aria-label="Sections">{nav}</nav></div>\n'
         f'{scripts}</body></html>\n'
     )
 
