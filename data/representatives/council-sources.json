@@ -114,7 +114,8 @@
    "type": "city",
    "landing": "https://york.gov.uk/CouncillorsExpenses",
    "link": "Allowances and expenses data for 20\\d\\d",
-   "follow_link": "download|\\.csv|\\.xlsx"
+   "follow_link": "download|\\.csv|\\.xlsx",
+   "area": "York"
   },
   {
    "id": "plymouth",
