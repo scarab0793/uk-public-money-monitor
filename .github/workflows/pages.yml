@@ -56,7 +56,7 @@ jobs:
         run: |
           mkdir _site
           rsync -a --exclude '.git' --exclude '.github' --exclude '.pytest_cache' --exclude '_site' \
-            --exclude 'raw-procurement' --exclude 'scripts' --exclude 'tests' --exclude '*.staging' \
+            --exclude 'raw-procurement' --exclude 'scripts' --exclude 'tests' --exclude '/pages/' --exclude '*.staging' \
             --exclude '/data/fcdo/' ./ _site/
           touch _site/.nojekyll
           # Publish the large generated JSON gzipped (the browser decompresses it); summary and manifest stay plain.
@@ -91,4 +91,5 @@ jobs:
           grep -i -E '^(content-type|content-encoding)' h.txt || true
           (gunzip -c n.gz 2>/dev/null || cat n.gz) | python3 -c "import json,sys; print('rows', len(json.load(sys.stdin)['rows']))"
           curl -fsSL "$LIVE/data/search/manifest.json" | python3 -c "import json,sys; print('search files', len(json.load(sys.stdin)['files']))"
-          curl -fsSL "$LIVE/" | grep -q 'procurement.js' && echo "index ok"
+          curl -fsSL "$LIVE/" | grep -q 'global-search.js' && echo "home page ok"
+          curl -fsSL "$LIVE/contracts.html" | grep -q 'procurement.js' && echo "contracts page ok"

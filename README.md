@@ -49,7 +49,7 @@ Every figure comes from an official publisher and links back to it. Data is refr
 
 Tests: `python -m unittest tests.test_procurement tests.test_official_tables`
 
-The site is static (`index.html` plus `assets/js/`). The procurement database and search index are generated, not committed. To run it locally: `gh release download procurement-raw --pattern '*.ndjson.gz' --dir raw-procurement`, `python scripts/build_procurement.py`, `python scripts/build_search_index.py`, then serve the repository root (`python3 -m http.server`) and open http://localhost:8000.
+The site is static: a homepage (`index.html`) that explains what the site is for, plus one page per module (`contracts.html`, `nhs.html`, `major-projects.html` and so on) and `assets/`. The pages are generated: each page's content is in `pages/<page>.html`, and `python scripts/build_pages.py` wraps it in the shared header, navigation and footer and writes the page at the repository root. Edit the fragment (or the page list, navigation and script versions in `scripts/build_pages.py`), then run the script; `tests/test_pages.py` fails if a page is out of date. Old single-page links such as `index.html#representatives-pay` are forwarded to the right page by `assets/js/router.js`. The procurement database and search index are generated, not committed. To run it locally: `gh release download procurement-raw --pattern '*.ndjson.gz' --dir raw-procurement`, `python scripts/build_procurement.py`, `python scripts/build_search_index.py`, then serve the repository root (`python3 -m http.server`) and open http://localhost:8000.
 
 ## Known gaps
 
