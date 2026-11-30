@@ -229,6 +229,24 @@
    "landing": "https://southampton.gov.uk/council-democracy/councillors/members-allowances",
    "link": "^Councillors' Allowances 20\\d\\d-20\\d\\d",
    "county": "Hampshire"
+  },
+  {
+   "id": "lancaster",
+   "name": "Lancaster City Council",
+   "type": "city",
+   "landing": "https://lancaster.gov.uk/the-council-and-democracy/councillor-allowances",
+   "link": "Members.?Allowances.?payments.?20\\d\\d",
+   "area": "Lancashire",
+   "county": "Lancashire"
+  },
+  {
+   "id": "canterbury",
+   "name": "Canterbury City Council",
+   "type": "city",
+   "url": "https://www.canterbury.gov.uk/sites/default/files/2026-08/Members%20expenses%202026.pdf",
+   "year": "2025-26",
+   "area": "Kent",
+   "county": "Kent"
   }
  ],
  "frameworks": [
