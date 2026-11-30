@@ -76,3 +76,4 @@ li{line-height:1.6;color:#b9c7d9}
 .nav-group{margin:16px 0 4px;padding:0 12px;font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:#8ea2bd}
 @media (max-width:900px){.layout{grid-template-columns:minmax(0,1fr);gap:0;padding:0 16px}.sidenav{grid-row:1;position:static;max-height:none;padding:12px 0 0;border-bottom:1px solid #354760}.sidenav ul{display:flex;flex-wrap:wrap;gap:2px 4px}.sidenav a{padding:4px 8px;border-left:0;border-radius:6px}.nav-group{margin:8px 0 2px;padding:0 8px}header{padding:20px 16px}}
 .proc-table tr.hit td{background:#274263;outline:1px solid #7ac5ff}
+.proc-table tr.group th{text-align:left;background:#1c2d45;color:#dbe7f7;padding-top:12px}

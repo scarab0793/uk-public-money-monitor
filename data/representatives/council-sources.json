@@ -66,21 +66,27 @@
    "type": "city",
    "landing": "https://www.birmingham.gov.uk/downloads/download/910/members_allowances",
    "link": "allowances.*20\\d\\d|20\\d\\d.*allowances",
-   "follow_link": "/download/downloads/id/"
+   "follow_link": "/download/downloads/id/",
+   "blank_headings": [
+    "Special Responsibility Allowance"
+   ],
+   "county": "West Midlands"
   },
   {
    "id": "bristol",
    "name": "Bristol City Council",
    "type": "city",
    "landing": "https://www.bristol.gov.uk/council/councillors-and-the-lord-mayor/councillors-allowances-and-payments",
-   "link": "Statement of allowances paid"
+   "link": "Statement of allowances paid",
+   "county": "Bristol"
   },
   {
    "id": "sheffield",
    "name": "Sheffield City Council",
    "type": "city",
    "landing": "https://sheffield.gov.uk/home/your-city-council/councillors-expenses",
-   "link": "allowances and expenses 1 April"
+   "link": "allowances and expenses 1 April",
+   "county": "South Yorkshire"
   },
   {
    "id": "newcastle",
@@ -88,7 +94,61 @@
    "type": "city",
    "landing": "https://newcastle.gov.uk/your-council-and-democracy/councillors-and-democracy/councillors/members-allowances",
    "link": "Members Allowances Paid",
-   "exclude": "members-allowances-paid$"
+   "exclude": "members-allowances-paid$",
+   "county": "Tyne and Wear"
+  },
+  {
+   "id": "leeds",
+   "name": "Leeds City Council",
+   "type": "city",
+   "landing": "https://datamillnorth.org/dataset/ep6xw/councillor-allowances-and-council-tax-summons",
+   "link": "Members%20Allowances%20\\d\\d-\\d\\d\\.pdf",
+   "short_year": true,
+   "county": "West Yorkshire"
+  },
+  {
+   "id": "bradford",
+   "name": "Bradford Council",
+   "type": "city",
+   "landing": "https://bradford.gov.uk/your-council/council-budgets-and-spending/statement-of-councillors-earnings",
+   "link": "Members Statement of Earnings for year ending",
+   "county": "West Yorkshire"
+  },
+  {
+   "id": "york",
+   "name": "City of York Council",
+   "type": "city",
+   "landing": "https://york.gov.uk/CouncillorsExpenses",
+   "link": "Allowances and expenses data for 20\\d\\d",
+   "follow_link": "download|\\.csv|\\.xlsx",
+   "area": "York",
+   "county": "North Yorkshire"
+  },
+  {
+   "id": "plymouth",
+   "name": "Plymouth City Council",
+   "type": "city",
+   "landing": "https://www.plymouth.gov.uk/members-allowances-202324",
+   "link": "^Members allowances 20\\d\\d/\\d\\d",
+   "county": "Devon"
+  },
+  {
+   "id": "leicester",
+   "name": "Leicester City Council",
+   "type": "city",
+   "landing": "https://www.data.gov.uk/dataset/37518154-d5b1-43c5-8353-9254009e353a/members-expenses-2024-2025",
+   "link": "members-expenses-2023-onwards\\.csv",
+   "undated": true,
+   "county": "Leicestershire"
+  },
+  {
+   "id": "norwich",
+   "name": "Norwich City Council",
+   "type": "city",
+   "area": "Norfolk",
+   "landing": "https://www.norwich.gov.uk/your-council-explained/how-council-run-and-who-makes-decisions/councillors-allowances",
+   "link": "^Allowances 20\\d\\d-\\d\\d",
+   "county": "Norfolk"
   }
  ],
  "frameworks": [
@@ -113,25 +173,36 @@
   {
    "name": "Kent, Hampshire, Lancashire, Norfolk, Essex, Leicestershire, Derbyshire and East Sussex county councils; Manchester City Council",
    "reason": "each publishes its statement, but its website refuses automated downloads from the servers that refresh this site, so the figures cannot be kept up to date automatically.",
-   "count": 9
+   "count": 9,
+   "kinds": {
+    "county": 8,
+    "city": 1
+   }
   },
   {
    "name": "Devon, West Sussex and Hertfordshire county councils; Liverpool City Council",
    "reason": "no downloadable statement of the amounts paid to each councillor was found on the council's website; the statement may only be available on request.",
-   "count": 4
+   "count": 4,
+   "kinds": {
+    "county": 3,
+    "city": 1
+   }
   },
   {
    "name": "Oxfordshire County Council",
-   "reason": "publishes monthly pay reports rather than an annual statement; adding them up is planned."
+   "reason": "publishes monthly pay reports rather than an annual statement; adding them up is planned.",
+   "type": "county"
   },
   {
    "name": "Worcestershire County Council",
-   "reason": "publishes the rates in its scheme, not the amounts paid to each councillor."
+   "reason": "publishes the rates in its scheme, not the amounts paid to each councillor.",
+   "type": "county"
   },
   {
    "name": "Nottingham City Council",
    "reason": "its latest published statement is for 2023-24 and its PDF layout cannot be read reliably.",
-   "source": "https://www.nottinghamcity.gov.uk/your-council/about-the-council/councillors-and-leadership/nottingham-city-councillors/"
+   "source": "https://www.nottinghamcity.gov.uk/your-council/about-the-council/councillors-and-leadership/nottingham-city-councillors/",
+   "type": "city"
   }
  ]
 }
