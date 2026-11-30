@@ -106,7 +106,10 @@ def grid_from_sheet(content):
 
 def grid_from_csv(text):
     import csv
-    return [[c.strip() for c in r] for r in csv.reader(io.StringIO(text.lstrip("﻿")))]
+    text = text.lstrip("﻿")
+    first = text.split("\n", 1)[0]
+    delim = ";" if first.count(";") > first.count(",") else ","  # some open-data portals export with semicolons
+    return [[c.strip() for c in r] for r in csv.reader(io.StringIO(text), delimiter=delim)]
 
 
 class _Tables(__import__("html.parser").parser.HTMLParser):
