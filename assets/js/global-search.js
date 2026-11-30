@@ -42,7 +42,7 @@
     for (const [, it] of hits) { per[it.type] = (per[it.type] || 0) + 1; if (per[it.type] <= 8) shown.push(it); if (shown.length >= 40) break; }
     if (!shown.length) list.append(Object.assign(document.createElement('div'), { className: 'empty', textContent: 'No matches in the published datasets' }));
     shown.forEach((it, i) => {
-      const b = document.createElement('a'); b.className = 'suggestion'; b.href = it.link; b.id = 'gs-' + i; b.setAttribute('role', 'option');
+      const b = document.createElement('a'); b.className = 'suggestion'; b.href = window.pageLink ? window.pageLink(it.link) : it.link; b.id = 'gs-' + i; b.setAttribute('role', 'option');
       const strong = document.createElement('strong'); strong.textContent = it.name;
       const small = document.createElement('small');
       small.textContent = it.type + ' · ' + it.detail + (it.amount ? ' · £' + gbp.format(it.amount) : '') + (it.period ? ' · ' + it.period : '');

@@ -1,10 +1,15 @@
 {
-  "attempted_at": "2026-11-29T18:12:50.577769+00:00",
-  "updated_count": 3,
+  "attempted_at": "2026-11-30T14:55:58.693853+00:00",
+  "updated_count": 2,
   "status": {
     "hf6x": "updated",
-    "anbv": "updated",
+    "anbv": "unavailable",
     "anlp": "updated"
   },
-  "errors": {}
+  "errors": {
+    "anbv": {
+      "type": "ValueError",
+      "message": "source unavailable"
+    }
+  }
 }
