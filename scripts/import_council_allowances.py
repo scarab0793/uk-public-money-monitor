@@ -621,7 +621,7 @@ def import_council(src):
     year = s.pop("year", None) or year
     if not year:
         raise RuntimeError("could not tell which year the statement covers: " + url)
-    return dict(id=src["id"], name=src["name"], type=src["type"], nation=src.get("nation", "England"), year=year, **({"area": src["area"]} if src.get("area") else {}),
+    return dict(id=src["id"], name=src["name"], type=src["type"], nation=src.get("nation", "England"), year=year, **{k: src[k] for k in ("area", "county") if src.get(k)},
                 source=url, landing=src.get("landing", url), **s)
 
 
@@ -666,7 +666,7 @@ def refresh(argv):
         print(src["id"], report[src["id"]]["status"], report[src["id"]].get("year", ""), report[src["id"]].get("councillors", ""), report[src["id"]].get("error", ""), flush=True)
     order = {s["id"]: i for i, s in enumerate(reg["councils"])}
     councils = sorted((c for c in prev.values() if c["id"] in order), key=lambda c: order[c["id"]])
-    missing = [dict(name=s["name"], reason="its latest statement could not be read automatically yet (" + report.get(s["id"], {}).get("error", "unknown error")[:120] + ").",
+    missing = [dict(name=s["name"], type=s["type"], reason="its latest statement could not be read automatically yet (" + report.get(s["id"], {}).get("error", "unknown error")[:120] + ").",
                     source=s.get("landing") or s.get("url")) for s in reg["councils"] if s["id"] not in prev]
     payload = dict(retrieved_at=now, councils=councils, frameworks=reg.get("frameworks", []), not_covered=reg.get("not_covered", []) + missing,
                    legal_basis=reg.get("legal_basis"))
