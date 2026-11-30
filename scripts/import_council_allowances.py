@@ -338,7 +338,7 @@ def grids_for(url, content, ctype):
 
 # ---------------------------------------------------------------- grids to councillors
 
-def read_grid(grid, name_col_hint=None):
+def read_grid(grid, name_col_hint=None, blank_headings=None):
     """Find the header row (it mentions 'basic'), then read every councillor row under it."""
     nohead = lambda r: not any(is_amount(c) for c in r if c)
     hdr = next((i for i, r in enumerate(grid[:10]) if nohead(r) and any(re.fullmatch(r"(type of )?(payment|allowance|heading|description)( type)?", c.strip(), re.I) for c in r)), None)
@@ -356,6 +356,11 @@ def read_grid(grid, name_col_hint=None):
     if hdr + 1 < len(grid) and not any(is_amount(c) for c in grid[hdr + 1] if c) and sum(1 for c in grid[hdr + 1] if c) >= 2:
         head = [(a + " " + b).strip() for a, b in zip(head, grid[hdr + 1] + [""] * len(head))]
         hdr += 1
+    if blank_headings:  # a column whose heading the PDF reader could not place: named in the source registry
+        names = list(blank_headings)
+        for j, h in enumerate(head):
+            if j and not h and names and any(len(r) > j and is_amount(r[j]) for r in grid[hdr + 1:]):
+                head[j] = names.pop(0)
     seen = {}
     for j, h in enumerate(head):  # repeated labels ('Total' twice) are kept apart
         if h:
@@ -522,10 +527,10 @@ def summarise(parsed):
                 total_check=dict(column=overall, mismatches=bad[:20], rows_checked=len(parsed["councillors"]) if overall else 0))
 
 
-def best_parse(grids):
+def best_parse(grids, blank_headings=None):
     best = None
     for g in grids:
-        p = read_grid(g)
+        p = read_grid(g, blank_headings=blank_headings)
         if p and (best is None or len(p["councillors"]) > len(best["councillors"])):
             best = p
     return best
@@ -597,7 +602,7 @@ def import_council(src):
     url, year = discover(src)
     r = get(url)
     grids = grids_for(url, r.content, r.headers.get("content-type", ""))
-    parsed = best_parse(grids)
+    parsed = best_parse(grids, src.get("blank_headings"))
     if not parsed or len(parsed["councillors"]) < src.get("min_councillors", 20):
         raise RuntimeError(f"could not read councillors from {url} ({0 if not parsed else len(parsed['councillors'])} rows)")
     s = summarise(parsed)
