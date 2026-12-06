@@ -198,8 +198,12 @@
         if (extra.length) parts.push(table('Other published details', ['Item', 'Value'], extra));
         const claimsBox = el('div');
         const p = place(m);
+        // IPSA's Parliamentary ID is the UK Parliament Members API id, which serves the official portrait
+        const photo = el('img', { class: 'rp-mp-photo', src: 'https://members-api.parliament.uk/api/Members/' + encodeURIComponent(m.id) + '/Thumbnail', alt: 'Official portrait of ' + m.name, width: '96', height: '96', loading: 'lazy' });
+        photo.onerror = () => photo.remove();
         detail.replaceChildren(el('div', { class: 'rp-detail-bar' }, back, x),
-          el('h3', { text: m.name }), el('p', { class: 'small', text: [seat(m), p ? p.areas.join(', ') + ' · ' + p.region : '', data.year].filter(Boolean).join(' · ') }),
+          el('div', { class: 'rp-mp-head' }, photo, el('div', null, el('h3', { text: m.name }), el('p', { class: 'small', text: [seat(m), p ? p.areas.join(', ') + ' · ' + p.region : '', data.year].filter(Boolean).join(' · ') }),
+            el('p', { class: 'small' }, ext('https://members.parliament.uk/member/' + m.id + '/contact', 'Parliament profile'), ' · photo: UK Parliament'))),
           ...parts, el('h4', { text: 'Everything claimed' + (m.claims ? ' · ' + m.claims.claims.toLocaleString('en-GB') + ' claims' : '') }), claimsBox);
         detail.hidden = false; split.classList.add('open'); document.body.classList.add('rp-split-open');
         try { history.replaceState(null, '', '#representatives-pay/mps/' + m.id); } catch (e) { /* ignore */ }
