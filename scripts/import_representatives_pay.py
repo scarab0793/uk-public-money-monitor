@@ -5,7 +5,8 @@
                              London Area Living Payment, resettlement / loss-of-office payments
     totalSpend               budgets and spend by heading (office, staffing, winding-up, accommodation,
                              travel and subsistence, other costs)
-    individualBusinessCosts  every claim; aggregated here by IPSA category and cost type (net of repayments)
+    individualBusinessCosts  every claim; aggregated here by IPSA category and cost type (net of repayments), and kept
+                             gzipped in raw-ipsa/ for the ipsa-claims release (itemised per MP by build_mp_claims.py)
   IPSA pay page              the MP salary and committee chair salary rates by year
   GOV.UK ministerial-salary-data  ministerial salaries paid on top of the MP salary
 
@@ -16,6 +17,7 @@ from __future__ import annotations
 
 import csv
 import datetime as dt
+import gzip
 import html
 import io
 import json
@@ -31,6 +33,7 @@ UA = {"User-Agent": "uk-public-money-monitor/1.0 (+https://github.com/scarab0793
 OUT_DIR = Path("data/representatives")
 INDEX = OUT_DIR / "mps-index.json"
 REPORT = OUT_DIR / "import-report.json"
+RAW_CLAIMS = Path("raw-ipsa")  # every claim, gzipped; uploaded to the ipsa-claims release, split per MP by build_mp_claims.py
 YEARS_KEPT = 5
 SECTIONS = [("office", r"office"), ("staffing", r"staffing"), ("winding_up", r"wind(?:ing)?-up"),
             ("accommodation", r"accommodation"), ("travel", r"travel and subsistence"), ("other", r"other costs")]
@@ -163,7 +166,8 @@ def build_year(code):
     q = f"{IPSA}/api/download?year={code}&type="
     spend = parse_total_spend(read_csv(get(q + "totalSpend").text))
     info = parse_other_info(read_csv(get(q + "otherInfo").text))
-    claims, n_claims = aggregate_claims(get(q + "individualBusinessCosts").text)
+    claims_csv = get(q + "individualBusinessCosts").text
+    claims, n_claims = aggregate_claims(claims_csv)
     if len(spend) < 600 or len(info) < 600:
         raise RuntimeError(f"{code}: only {len(spend)} budget rows and {len(info)} pay rows")
     mps, totals = [], {}
@@ -188,6 +192,8 @@ def build_year(code):
     for k, cats in cat_map.items():
         claimed = sum(sum(v.values()) for m in claims.values() for cat, v in m["by_category"].items() if cat in cats)
         recon[k] = dict(budget_spend=round(totals.get("spend_" + k, 0), 2), claims=round(claimed, 2))
+    RAW_CLAIMS.mkdir(exist_ok=True)
+    (RAW_CLAIMS / f"ipsa-claims-{fy_label(code)}.csv.gz").write_bytes(gzip.compress(claims_csv.encode("utf-8"), 9, mtime=0))
     return dict(year=fy_label(code), code=code, mps=mps, totals={k: round(v, 2) for k, v in totals.items()},
                 claims_reconciliation=recon, claim_rows=n_claims,
                 files={t: q + t for t in ("otherInfo", "totalSpend", "individualBusinessCosts")})

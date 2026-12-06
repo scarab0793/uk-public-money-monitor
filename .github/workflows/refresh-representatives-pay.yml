@@ -7,6 +7,7 @@ on:
     paths:
       - 'scripts/import_representatives_pay.py'
       - 'scripts/import_constituency_areas.py'
+      - 'scripts/build_mp_claims.py'
       - '.github/workflows/refresh-representatives-pay.yml'
   workflow_dispatch:
 permissions:
@@ -23,8 +24,18 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version: '3.12'}
       - run: pip install requests
-      - run: python -m unittest tests.test_representatives_pay tests.test_constituency_areas -v
+      - run: python -m unittest tests.test_representatives_pay tests.test_constituency_areas tests.test_mp_claims -v
       - run: python -u scripts/import_representatives_pay.py
+      - name: Keep every claim in the ipsa-claims release (split per MP at deploy time by pages.yml)
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ls raw-ipsa/*.csv.gz >/dev/null 2>&1 || { echo "No claim files this run"; exit 0; }
+          gh release view ipsa-claims --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
+            gh release create ipsa-claims --repo "$GITHUB_REPOSITORY" --title "IPSA individual business costs (raw)" \
+              --notes "Every MP claim from IPSA's annual publication, one gzipped CSV per financial year. Refreshed weekly by refresh-representatives-pay.yml; pages.yml splits it per MP." --latest=false
+          gh release upload ipsa-claims raw-ipsa/*.csv.gz --repo "$GITHUB_REPOSITORY" --clobber
       - name: Constituency regions and counties (ONS)
         run: python -u scripts/import_constituency_areas.py
       - name: Publish

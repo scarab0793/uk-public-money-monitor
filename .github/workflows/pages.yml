@@ -13,6 +13,7 @@ on:
       - "Import official NISTA major projects"
       - "Normalize FCDO data"
       - "Refresh ONS public finances"
+      - "Refresh MPs' pay and business costs (IPSA)"
     types: [completed]
   workflow_dispatch:
   schedule:
@@ -50,13 +51,18 @@ jobs:
           fi
       - name: Build procurement database
         run: python -u scripts/build_procurement.py --raw-dir raw-procurement
+      - name: Itemised MP claims (ipsa-claims release, one file per MP and year)
+        run: |
+          mkdir -p raw-ipsa
+          gh release download ipsa-claims --repo "$GITHUB_REPOSITORY" --pattern '*.csv.gz' --dir raw-ipsa --clobber || echo "No ipsa-claims release yet"
+          python -u scripts/build_mp_claims.py --raw-dir raw-ipsa --out data/representatives/claims
       - name: Build search index
         run: python -u scripts/build_search_index.py
       - name: Assemble site
         run: |
           mkdir _site
           rsync -a --exclude '.git' --exclude '.github' --exclude '.pytest_cache' --exclude '_site' \
-            --exclude 'raw-procurement' --exclude 'scripts' --exclude 'tests' --exclude '/pages/' --exclude '*.staging' \
+            --exclude 'raw-procurement' --exclude 'raw-ipsa' --exclude 'scripts' --exclude 'tests' --exclude '/pages/' --exclude '*.staging' \
             --exclude '/data/fcdo/' ./ _site/
           touch _site/.nojekyll
           # Publish the large generated JSON gzipped (the browser decompresses it); summary and manifest stay plain.
@@ -93,3 +99,7 @@ jobs:
           curl -fsSL "$LIVE/data/search/manifest.json" | python3 -c "import json,sys; print('search files', len(json.load(sys.stdin)['files']))"
           curl -fsSL "$LIVE/" | grep -q 'global-search.js' && echo "home page ok"
           curl -fsSL "$LIVE/contracts.html" | grep -q 'procurement.js' && echo "contracts page ok"
+          f=$(curl -fsSL "$LIVE/data/representatives/mps-index.json" | python3 -c "import json,sys; print(json.load(sys.stdin)['years'][0]['file'])")
+          id=$(curl -fsSL "$LIVE/$f" | python3 -c "import json,sys; d=json.load(sys.stdin); print(d['year'] + '/' + next(m['id'] for m in d['mps'] if m.get('claims')))")
+          curl -fsSL "$LIVE/data/representatives/claims/$id.json" | python3 -c "import json,sys; print('MP claim lines', len(json.load(sys.stdin)['rows']))" \
+            || echo "::warning::No itemised MP claims published yet ($id)"
